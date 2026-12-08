@@ -1,0 +1,182 @@
+[
+  {
+    "id": "SCN-01",
+    "name": "Davutpaşa — Dengeli Profil",
+    "kind": "ranking",
+    "campusId": "ytu-davutpasa",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 18000, "maxDistanceKm": 10, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 25 },
+    "expectations": { "minResults": 5, "maxTop3Cost": 16500, "maxTop3DistanceKm": 5.0 }
+  },
+  {
+    "id": "SCN-02",
+    "name": "Davutpaşa — Sıkı Bütçe (11.000 TL)",
+    "kind": "ranking",
+    "campusId": "ytu-davutpasa",
+    "presetId": "butce-odakli",
+    "filters": { "maxBudget": 11000, "maxDistanceKm": 15, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 30 },
+    "expectations": { "minResults": 4, "maxTop3Cost": 11000, "expectedTop3Types": ["oda", "yurt", "ev"] }
+  },
+  {
+    "id": "SCN-03",
+    "name": "Davutpaşa — Sadece Ev, Genç Bina",
+    "kind": "ranking",
+    "campusId": "ytu-davutpasa",
+    "presetId": "konfor-guvenlik",
+    "filters": { "maxBudget": 20000, "maxDistanceKm": 12, "types": ["ev"], "maxBuildingAge": 10 },
+    "expectations": { "minResults": 4, "expectedTop3Types": ["ev"], "maxTop3BuildingAge": 10 }
+  },
+  {
+    "id": "SCN-04",
+    "name": "Davutpaşa — Ulaşım & Yakınlık (4 km)",
+    "kind": "ranking",
+    "campusId": "ytu-davutpasa",
+    "presetId": "ulasim-yakinlik",
+    "filters": { "maxBudget": 17000, "maxDistanceKm": 4.0, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 25 },
+    "expectations": { "minResults": 5, "maxTop3DistanceKm": 4.0 }
+  },
+  {
+    "id": "SCN-05",
+    "name": "YTÜ Beşiktaş — Bütçe Odaklı",
+    "kind": "ranking",
+    "campusId": "ytu-besiktas",
+    "presetId": "butce-odakli",
+    "filters": { "maxBudget": 15000, "maxDistanceKm": 12, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 30 },
+    "expectations": { "minResults": 5, "maxTop3Cost": 15000 }
+  },
+  {
+    "id": "SCN-06",
+    "name": "YTÜ Beşiktaş — Konfor & Güvenlik",
+    "kind": "ranking",
+    "campusId": "ytu-besiktas",
+    "presetId": "konfor-guvenlik",
+    "filters": { "maxBudget": 28000, "maxDistanceKm": 8, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 12 },
+    "expectations": { "minResults": 5, "maxTop3BuildingAge": 12 }
+  },
+  {
+    "id": "SCN-07",
+    "name": "YTÜ Beşiktaş — Sadece Yurt Seçimi",
+    "kind": "ranking",
+    "campusId": "ytu-besiktas",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 20000, "maxDistanceKm": 10, "types": ["yurt"], "maxBuildingAge": 15 },
+    "expectations": { "minResults": 4, "expectedTop3Types": ["yurt"] }
+  },
+  {
+    "id": "SCN-08",
+    "name": "YTÜ Beşiktaş — Yürüme/Kısa Mesafe (5 km)",
+    "kind": "ranking",
+    "campusId": "ytu-besiktas",
+    "presetId": "ulasim-yakinlik",
+    "filters": { "maxBudget": 25000, "maxDistanceKm": 5.0, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 25 },
+    "expectations": { "minResults": 5, "maxTop3DistanceKm": 5.0 }
+  },
+  {
+    "id": "SCN-09",
+    "name": "İTÜ Ayazağa — Dengeli Profil",
+    "kind": "ranking",
+    "campusId": "itu-ayazaga",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 20000, "maxDistanceKm": 10, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 25 },
+    "expectations": { "minResults": 5, "maxTop3DistanceKm": 8.0 }
+  },
+  {
+    "id": "SCN-10",
+    "name": "İTÜ Ayazağa — Bütçe Odaklı Oda/Yurt",
+    "kind": "ranking",
+    "campusId": "itu-ayazaga",
+    "presetId": "butce-odakli",
+    "filters": { "maxBudget": 13000, "maxDistanceKm": 10, "types": ["oda", "yurt"], "maxBuildingAge": 25 },
+    "expectations": { "minResults": 3, "maxTop3Cost": 13000, "expectedTop3Types": ["oda", "yurt"] }
+  },
+  {
+    "id": "SCN-11",
+    "name": "İTÜ Ayazağa — Konfor & Yeni Yapı (<= 5 yıl)",
+    "kind": "ranking",
+    "campusId": "itu-ayazaga",
+    "presetId": "konfor-guvenlik",
+    "filters": { "maxBudget": 26000, "maxDistanceKm": 10, "types": ["ev", "yurt"], "maxBuildingAge": 5 },
+    "expectations": { "minResults": 4, "maxTop3BuildingAge": 5 }
+  },
+  {
+    "id": "SCN-12",
+    "name": "İTÜ Ayazağa — Yakınlık & Metro",
+    "kind": "ranking",
+    "campusId": "itu-ayazaga",
+    "presetId": "ulasim-yakinlik",
+    "filters": { "maxBudget": 26000, "maxDistanceKm": 6.0, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 20 },
+    "expectations": { "minResults": 5, "maxTop3DistanceKm": 6.0 }
+  },
+  {
+    "id": "SCN-13",
+    "name": "İÜ Beyazıt — Dengeli Tarihi Yarımada",
+    "kind": "ranking",
+    "campusId": "iu-beyazit",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 18000, "maxDistanceKm": 8.0, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 30 },
+    "expectations": { "minResults": 5, "maxTop3DistanceKm": 6.0 }
+  },
+  {
+    "id": "SCN-14",
+    "name": "İÜ Beyazıt — Ekonomik Öğrenci Odası/Yurdu",
+    "kind": "ranking",
+    "campusId": "iu-beyazit",
+    "presetId": "butce-odakli",
+    "filters": { "maxBudget": 12500, "maxDistanceKm": 10.0, "types": ["oda", "yurt"], "maxBuildingAge": 30 },
+    "expectations": { "minResults": 4, "maxTop3Cost": 12500 }
+  },
+  {
+    "id": "SCN-15",
+    "name": "İÜ Beyazıt — Genç Bina (<= 10 yıl) Konfor",
+    "kind": "ranking",
+    "campusId": "iu-beyazit",
+    "presetId": "konfor-guvenlik",
+    "filters": { "maxBudget": 22000, "maxDistanceKm": 10.0, "types": ["ev", "yurt"], "maxBuildingAge": 10 },
+    "expectations": { "minResults": 5, "maxTop3BuildingAge": 10 }
+  },
+  {
+    "id": "SCN-16",
+    "name": "Geniş Çap — 15 km İçinde Tüm Yurtlar",
+    "kind": "ranking",
+    "campusId": "ytu-davutpasa",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 18000, "maxDistanceKm": 15.0, "types": ["yurt"], "maxBuildingAge": 15 },
+    "expectations": { "minResults": 6, "expectedTop3Types": ["yurt"] }
+  },
+  {
+    "id": "SCN-17",
+    "name": "Tutarsız AHP Matrisi Yakalama & Onarım #1",
+    "kind": "ahp-inconsistent",
+    "campusId": "ytu-davutpasa",
+    "ahpUpper": [9, 1, 1, 1, 1, 9, 1, 1, 1, 9, 1, 1, 9, 1, 9],
+    "filters": { "maxBudget": 25000, "maxDistanceKm": 15, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 30 },
+    "expectations": { "expectInconsistent": true, "expectRepairedConsistent": true }
+  },
+  {
+    "id": "SCN-18",
+    "name": "Tutarsız AHP Matrisi Yakalama & Onarım #2",
+    "kind": "ahp-inconsistent",
+    "campusId": "itu-ayazaga",
+    "ahpUpper": [7, 0.2, 5, 1, 3, 0.142857, 7, 1, 0.2, 9, 0.2, 5, 0.142857, 7, 9],
+    "filters": { "maxBudget": 25000, "maxDistanceKm": 15, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 30 },
+    "expectations": { "expectInconsistent": true, "expectRepairedConsistent": true }
+  },
+  {
+    "id": "SCN-19",
+    "name": "Sınır Vakası — Aşırı Dar Bütçe (0 Sonuç)",
+    "kind": "edge-empty",
+    "campusId": "ytu-besiktas",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 4000, "maxDistanceKm": 5, "types": ["ev", "yurt", "oda"], "maxBuildingAge": 20 },
+    "expectations": { "exactResults": 0 }
+  },
+  {
+    "id": "SCN-20",
+    "name": "Sınır Vakası — Tek Aday Filtresi",
+    "kind": "edge-single",
+    "campusId": "ytu-davutpasa",
+    "presetId": "dengeli",
+    "filters": { "maxBudget": 7000, "maxDistanceKm": 5, "types": ["oda"], "maxBuildingAge": 30 },
+    "expectations": { "exactResults": 1, "expectedScore": 1 }
+  }
+]

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentWise — Öğrenciler İçin AHP + TOPSIS Konut Karar Destek Sistemi</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">RW</div>
+        <div>
+          <h1>RentWise</h1>
+          <p class="brand-sub">AHP + TOPSIS + Haversine Öğrenci Konut Karar Destek Sistemi</p>
+        </div>
+      </div>
+      <div class="header-chips">
+        <span class="chip chip-info">Sıfır API Bağımlılığı · Deterministik Model</span>
+        <span class="chip chip-ok" id="headerCrChip">CR: Hesaplanıyor...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <div class="container tabbar-inner">
+      <button class="tab-btn active" data-tab="decision">1. Karar Motoru</button>
+      <button class="tab-btn" data-tab="map">2. Harita &amp; Karşılaştırma</button>
+      <button class="tab-btn" data-tab="sensitivity">3. Duyarlılık Analizi</button>
+      <button class="tab-btn" data-tab="add">4. Yeni İlan Ekle</button>
+      <button class="tab-btn" data-tab="validation">5. Doğrulama &amp; Metrikler (İP-4)</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- SEKME 1: KARAR MOTORU -->
+    <section id="tab-decision" class="tab-panel active">
+      <div class="layout-two-col">
+        <!-- SOL KONTROL PANELİ -->
+        <aside class="panel control-panel">
+          <div class="panel-section">
+            <label class="field-label" for="campusSelect">Hedef Kampüs</label>
+            <select id="campusSelect" class="select-input"></select>
+            <p class="helper-text" id="campusDescription"></p>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Hazır Öğrenci Profilleri</h2>
+            </div>
+            <div class="preset-grid" id="presetButtons"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Ağırlıklandırma Yöntemi</h2>
+              <div class="mode-toggle">
+                <button id="modeSlidersBtn" class="mode-btn">Hızlı Kaydırıcı</button>
+                <button id="modeAhpBtn" class="mode-btn active">AHP Matrisi</button>
+              </div>
+            </div>
+
+            <!-- Hızlı Kaydırıcılar -->
+            <div id="slidersBox" class="hidden">
+              <div id="weightSliders"></div>
+              <p class="helper-text">Kaydırıcılar otomatik olarak toplam %100 olacak şekilde normalize edilir.</p>
+            </div>
+
+            <!-- AHP Matrisi & Tutarlılık -->
+            <div id="ahpBox">
+              <div class="ahp-status-card" id="ahpStatusCard">
+                <div class="ahp-metrics-row">
+                  <span><strong>&lambda;<sub>max</sub>:</strong> <span id="ahpLambda">-</span></span>
+                  <span><strong>CI:</strong> <span id="ahpCi">-</span></span>
+                  <span><strong>CR:</strong> <span id="ahpCr">-</span></span>
+                </div>
+                <p id="ahpStatusMsg" class="ahp-msg"></p>
+                <button id="repairAhpBtn" class="btn btn-warn btn-sm hidden">Tutarsızlığı Otomatik Düzelt</button>
+              </div>
+              <p class="helper-text">Üst üçgendeki ikili tercihleri değiştirin (Saaty 1–9 ölçeği). Alt üçgen 1/x olarak otomatik güncellenir.</p>
+              <div class="ahp-pairs-list" id="ahpPairsList"></div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h2>Sert Kısıtlar (Ön Eleme)</h2>
+            <div class="filter-row">
+              <div class="filter-head">
+                <label for="maxBudgetInput">Maks. Aylık Maliyet</label>
+                <strong id="maxBudgetLabel">22.000 TL</strong>
+              </div>
+              <input id="maxBudgetInput" type="range" min="6000" max="30000" step="500" value="22000" />
+            </div>
+
+            <div class="filter-row">
+              <div class="filter-head">
+                <label for="maxDistanceInput">Kampüse Maks. Mesafe</label>
+                <strong id="maxDistanceLabel">15 km</strong>
+              </div>
+              <input id="maxDistanceInput" type="range" min="1" max="25" step="0.5" value="15" />
+            </div>
+
+            <div class="filter-row">
+              <div class="filter-head">
+                <label for="maxAgeInput">Maks. Bina Yaşı</label>
+                <strong id="maxAgeLabel">30 yıl</strong>
+              </div>
+              <input id="maxAgeInput" type="range" min="2" max="35" step="1" value="30" />
+            </div>
+
+            <div class="filter-row">
+              <span class="field-label">Konut Türleri</span>
+              <div class="checkbox-group">
+                <label><input type="checkbox" name="listingType" value="ev" checked /> Ev / Daire</label>
+                <label><input type="checkbox" name="listingType" value="yurt" checked /> Yurt</label>
+                <label><input type="checkbox" name="listingType" value="oda" checked /> Paylaşımlı Oda</label>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- SAĞ SONUÇ PANELİ -->
+        <div class="results-column">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Kısıtlara Uyan İlan</span>
+              <strong class="kpi-value" id="kpiMatched">-</strong>
+              <span class="kpi-sub" id="kpiTotalCatalog">40 ilan havuzundan</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">En İyi TOPSIS Skoru</span>
+              <strong class="kpi-value accent-emerald" id="kpiTopScore">-</strong>
+              <span class="kpi-sub" id="kpiTopTitle">-</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ortalama Maliyet / Mesafe</span>
+              <strong class="kpi-value" id="kpiAvgCostDist">-</strong>
+              <span class="kpi-sub">Filtrelenmiş aday ortalaması</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">TOPSIS vs WSM Uyumu (&rho;)</span>
+              <strong class="kpi-value accent-indigo" id="kpiSpearman">-</strong>
+              <span class="kpi-sub">Spearman sıra korelasyonu</span>
+            </div>
+          </div>
+
+          <div class="panel weights-bar-panel">
+            <div class="section-head">
+              <h3>Aktif Kriter Ağırlıkları</h3>
+              <span class="helper-text" id="compareSelectionInfo">Karşılaştırma için 2–3 ilan seçebilirsiniz</span>
+            </div>
+            <div id="activeWeightsBar" class="weights-pills"></div>
+          </div>
+
+          <div id="resultsList" class="results-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: HARİTA & KARŞILAŞTIRMA -->
+    <section id="tab-map" class="tab-panel">
+      <div class="grid-two-equal">
+        <div class="panel">
+          <div class="section-head">
+            <h2>Kampüs Çevresi Konum &amp; Skor Haritası</h2>
+            <span class="helper-text">Halkalar: 3 km, 7 km ve 12 km</span>
+          </div>
+          <div id="svgMapContainer" class="svg-box"></div>
+          <div id="mapHoverCard" class="map-hover-card">Noktaların üzerine gelerek veya tıklayarak ilan özetini görün.</div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>Çok Kriterli Radar Karşılaştırması</h2>
+            <span class="helper-text" id="radarSubtitle">Seçilen (veya ilk 3) ilanın ideal uyum profili</span>
+          </div>
+          <div id="svgRadarContainer" class="svg-box"></div>
+        </div>
+      </div>
+
+      <div class="panel mt-16">
+        <div class="section-head">
+          <h2>İlk 5 Adayın Kriter Bazlı TOPSIS Katkı Dağılımı</h2>
+          <span class="helper-text">Her kriterin toplam skora yüzde puan katkısı</span>
+        </div>
+        <div id="svgContributionsContainer" class="svg-box"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: DUYARLILIK ANALİZİ -->
+    <section id="tab-sensitivity" class="tab-panel">
+      <div class="panel">
+        <div class="sensitivity-header">
+          <div>
+            <h2>Kriter Duyarlılık Analizi (Rank Reversal Tespiti)</h2>
+            <p class="helper-text">Seçilen kriterin ağırlığı %5 ile %60 arasında değiştiğinde ilk 5 ilanın TOPSIS sıralaması nasıl değişir?</p>
+          </div>
+          <div class="sensitivity-controls">
+            <label for="sensitivityCriterionSelect">İncelenecek Kriter:</label>
+            <select id="sensitivityCriterionSelect" class="select-input"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-3 mt-16">
+          <div class="kpi-card">
+            <span class="kpi-label">Mevcut Kriter Ağırlığı</span>
+            <strong class="kpi-value" id="sensBaseWeight">-</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">İlk Sıra Değişimi Eşiği</span>
+            <strong class="kpi-value accent-amber" id="sensReversalThreshold">-</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Toplam Sıra Geçişi</span>
+            <strong class="kpi-value accent-indigo" id="sensReversalCount">-</strong>
+          </div>
+        </div>
+
+        <div id="svgSensitivityContainer" class="svg-box mt-16"></div>
+        <div id="sensitivityTableBox" class="mt-16"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: YENİ İLAN EKLE -->
+    <section id="tab-add" class="tab-panel">
+      <div class="panel form-panel">
+        <h2>Canlı Demo: Yeni Anonim İlan Ekle</h2>
+        <p class="helper-text">Eklenen ilan anında Haversine mesafesi hesaplanarak TOPSIS sıralamasına dahil edilir. KVKK gereği kişisel veri (isim, telefon, açık kapı numarası) girilmez.</p>
+
+        <form id="addListingForm" class="listing-form">
+          <div class="form-grid">
+            <label>
+              <span>İlan Başlığı</span>
+              <input type="text" name="title" required minlength="4" maxlength="90" placeholder="Örn: Beşiktaş Ihlamur Aydınlık 1+1" />
+            </label>
+            <label>
+              <span>Semt / İlçe (Koordinat Otomatik Dolar)</span>
+              <select name="districtPreset" id="districtPresetSelect"></select>
+            </label>
+            <label>
+              <span>Konut Türü</span>
+              <select name="type" required>
+                <option value="ev">Ev / Daire</option>
+                <option value="yurt">Özel / Öğrenci Yurdu</option>
+                <option value="oda">Paylaşımlı Oda</option>
+              </select>
+            </label>
+            <label>
+              <span>Aylık Kira (TL)</span>
+              <input type="number" name="rent" required min="2000" max="100000" value="13500" />
+            </label>
+            <label>
+              <span>Aylık Aidat (TL)</span>
+              <input type="number" name="dues" required min="0" max="20000" value="500" />
+            </label>
+            <label>
+              <span>Bina Yaşı (Yıl)</span>
+              <input type="number" name="buildingAge" required min="0" max="80" value="6" />
+            </label>
+            <label>
+              <span>Ulaşım Erişimi (1–10)</span>
+              <input type="number" name="transitScore" required min="1" max="10" value="9" />
+            </label>
+            <label>
+              <span>Yaşam Konforu (1–10)</span>
+              <input type="number" name="comfortScore" required min="1" max="10" value="8" />
+            </label>
+            <label>
+              <span>Çevre &amp; Olanaklar (1–10)</span>
+              <input type="number" name="neighborhoodScore" required min="1" max="10" value="8" />
+            </label>
+            <label>
+              <span>Alan (m²)</span>
+              <input type="number" name="areaSqm" required min="10" max="250" value="48" />
+            </label>
+            <label>
+              <span>Enlem (Lat)</span>
+              <input type="number" step="0.0001" name="lat" id="newLatInput" required value="41.0490" />
+            </label>
+            <label>
+              <span>Boylam (Lon)</span>
+              <input type="number" step="0.0001" name="lon" id="newLonInput" required value="29.0020" />
+            </label>
+          </div>
+          <label class="full-width">
+            <span>Öne Çıkan Özellikler (virgülle ayırın)</span>
+            <input type="text" name="features" placeholder="Metroya 5 dk, Eşyalı, Fiber İnternet" />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">İlanı Ekle ve Yeniden Sırala</button>
+            <span id="addFormMsg" class="form-msg"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SEKME 5: DOĞRULAMA & METRİKLER -->
+    <section id="tab-validation" class="tab-panel">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>İP-4 Pilot Test ve Doğrulama Sonuçları (20 Senaryo)</h2>
+            <p class="helper-text">Tüm senaryolar gerçek zamanlı olarak çekirdek AHP + TOPSIS + WSM motoru üzerinde test edilir.</p>
+          </div>
+          <div class="btn-row">
+            <button id="refreshValidationBtn" class="btn btn-secondary">Testleri Yeniden Çalıştır</button>
+            <button id="downloadJsonBtn" class="btn btn-primary">JSON İndir</button>
+            <button id="downloadCsvBtn" class="btn btn-secondary">CSV İndir</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid mt-16" id="validationKpis"></div>
+        <div class="table-wrap mt-16">
+          <table class="data-table" id="validationTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Senaryo</th>
+                <th>Kampüs</th>
+                <th>Aday</th>
+                <th>CR</th>
+                <th>Spearman &rho;</th>
+                <th>Süre</th>
+                <th>Durum</th>
+                <th>Detay</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOPSIS DETAY MODALI -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">İlan TOPSIS Matris Detayı</h3>
+        <button id="modalCloseBtn" class="btn btn-secondary btn-sm">Kapat</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Etik, KVKK &amp; Şeffaflık Bildirimi:</strong> RentWise tamamen anonim konut verileriyle çalışır; kişisel veri (ad, telefon, T.C. kimlik, açık kapı numarası, yüz görseli) toplamaz. Tüm sıralamalar açıklanabilir AHP + TOPSIS matematiksel formülleriyle üretilir; hukuki veya finansal kesin hüküm yerine karar destek tavsiyesi sunar.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

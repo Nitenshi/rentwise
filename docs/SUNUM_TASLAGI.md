@@ -1,0 +1,69 @@
+# RentWise — Sunum Taslağı ve Canlı Demo Akışı (Kerem İçin Hazır Rehber)
+
+**Önerilen Süre:** 8–10 dakika (5–6 dk slaytlar + 3 dk canlı demo)  
+**Sunum Ekibi:** Niten & Kerem
+
+---
+
+## Slayt 1 — Kapak
+- **Başlık:** **RentWise**
+- **Alt Başlık:** Üniversite Öğrencileri İçin AHP + TOPSIS Tabanlı Çok Kriterli Ev ve Yurt Karar Destek Sistemi
+- **Ekip:** Niten & Kerem | Tarih: Aralık 2026
+
+## Slayt 2 — Günlük Hayat Problemi (Neden RentWise?)
+- Öğrenciler her dönem başında **birbiriyle çelişen** 6 kritik soruyla karşılaşıyor: *Ucuz mu olsun, kampüse yakın mı, metroya kolay mı, bina yeni (deprem güvenli) mi, konforlu mu?*
+- Klasik ilan siteleri sadece "Fiyata Göre Sırala" yapıyor; ucuz ama kampüsten 18 km uzakta ve 30 yıllık bir daireyi en üste koyuyor.
+- Düz yapay zeka sohbetlerine sorulduğunda ise matematiksel tutarlılık yok ve halüsinasyon riski var.
+
+## Slayt 3 — Proje Amacı, Hedef Kitle ve Kapsam
+- **Hedef Kitle:** İstanbul'daki üniversite öğrencileri (prototipte 4 kampüs: YTÜ Davutpaşa, YTÜ Beşiktaş, İTÜ Ayazağa, İÜ Beyazıt ve 40 anonim ilan).
+- **Kapsam Sınırı:** Kişisel veri (isim, telefon, kapı no) tutulmaz; tamamen anonim ve karar destek odaklıdır.
+
+## Slayt 4 — Sistem Mimarisi ve Özgün Değer
+- **Akış:** Kampüs & Kısıtlar → Haversine Mesafe → AHP Ağırlık & Tutarlılık Kontrolü ($CR < 0.10$) → TOPSIS Sıralama → Açıklanabilir Karar + Duyarlılık Analizi.
+- **Özgün Değer:**
+  1. Sıfır dış bağımlılık (internetsiz bile %100 çalışır).
+  2. Tutarsız kullanıcı tercihini yakalayıp tek tıkla onarma.
+  3. "Neden 1. sırada?" sorusunu kriter bazlı açıklayan şeffaf skorlama.
+
+## Slayt 5 — Matematiksel Model 1: Haversine & AHP
+- **Haversine:** Gerçek enlem-boylamdan kampüse kuş uçuşu mesafe (km) ve tahmini ulaşım süresi (dk).
+- **AHP (Saaty 1–9):** İkili karşılaştırma matrisinden güç yöntemiyle ağırlık vektörü $w$, $\lambda_{\max}$, $CI$ ve $CR = CI / RI$ ($n=6 \Rightarrow RI = 1.24$).
+- $CR < 0.10$ ise tutarlı; $CR \ge 0.10$ ise en çelişkili ikili çifti işaretleyip otomatik onarım!
+
+## Slayt 6 — Matematiksel Model 2: TOPSIS & Duyarlılık Analizi
+- **TOPSIS:** L2 vektör normalizasyonu → Pozitif İdeal ($A^+$) ve Negatif İdeal ($A^-$) uzaklıkları → Göreceli yakınlık $C_i^* = S_i^- / (S_i^+ + S_i^-)$.
+- **Duyarlılık Analizi:** Bir kriterin ağırlığı %5'ten %60'a çıktığında ilk 5 sırasının değiştiği **Rank Reversal** eşiğini görselleştirir.
+
+## Slayt 7 — İş Paketleri ve Ekip Dağılımı
+- **İP-1:** Kriter, 4 kampüs, 40 anonim ilan ve 4 profil veri seti.
+- **İP-2:** Haversine, AHP, TOPSIS, WSM ve Duyarlılık çekirdek motoru.
+- **İP-3:** Sıfır bağımlılık REST API ve 5 sekmeli SVG görselleştirmeli web arayüzü.
+- **İP-4:** 8 birim testi ve 20 senaryoluk pilot doğrulama.
+
+## Slayt 8 — İP-4 Pilot Test ve Doğrulama Sonuçları
+- **8 / 8** birim & entegrasyon testi geçti (`node --test`).
+- **20 / 20 (%100)** pilot senaryo başarıyla doğrulandı (`node src/cli/validate.js`).
+- **%100** AHP tutarsızlık yakalama & onarım başarısı (`CR=0.8582 → 0.0124`).
+- **0** sert kısıt ihlali.
+- **0.7888** ortalama TOPSIS–WSM Spearman $\rho$ korelasyonu.
+- **0.73 ms** ortalama değerlendirme süresi.
+
+## Slayt 9 — Etik, KVKK ve Risk B Planı
+- **KVKK:** Telefon, ad, kimlik, açık kapı numarası yok; karar destek şeffaflık bildirimi her ekranda sabit.
+- **B Planı:** Harici API/harita kesilse bile yerel SVG harita ve yerel JSON havuzuyla kesintisiz çalışma.
+
+## Slayt 10 — Gelecek Potansiyeli (TÜBİTAK 2209-A & Erasmus+)
+- Açık belediye/OSM durak verileri ve öğrenci anketleriyle **TÜBİTAK 2209-A** projesine dönüşüm.
+- Erasmus+ ile gelen uluslararası öğrenciler için çok dilli barınma rehberi potansiyeli.
+
+## Slayt 11 — Canlı Demo (3 Dakikalık Adım Adım Senaryo)
+*(Sunum sırasında tarayıcıda `http://localhost:3000` açılır)*
+1. **Kampüs & Profil Değişimi (30 sn):** `YTÜ Davutpaşa` seçiliyken `Bütçe Odaklı` ve `Konfor & Güvenlik` profillerine tıklayıp #1 sıradaki ilanın nasıl değiştiğini gösterin.
+2. **AHP Tutarsızlık Yakalama & Onarım (45 sn):** AHP matrisinde bir değeri bilinçli olarak çelişkili (`9` veya `1/9`) yapın → Kırmızı `CR >= 0.10` uyarısını gösterin → **"Tutarsızlığı Otomatik Düzelt"** butonuna basıp CR'nin `< 0.10`'a düştüğünü canlı izletin.
+3. **Harita, Radar & Duyarlılık (45 sn):** `2. Harita & Karşılaştırma` sekmesinde noktaların üzerine gelip radar grafiğini gösterin; `3. Duyarlılık Analizi` sekmesinde `Maliyet` kriterindeki sıra değişimi (rank reversal) dikey çizgilerini gösterin.
+4. **Canlı İlan Ekleme & Doğrulama (30 sn):** `4. Yeni İlan Ekle` sekmesinden yeni bir ilan ekleyip sıralamaya girdiğini, ardından `5. Doğrulama & Metrikler` sekmesinde 20/20 test tablosunu gösterin.
+
+## Slayt 12 — Teşekkür & Sorular
+- GitHub Deposu & Canlı Prototip: `RentWise`
+- Sorularınız için teşekkür ederiz!

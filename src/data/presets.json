@@ -1,0 +1,30 @@
+[
+  {
+    "id": "dengeli",
+    "name": "Dengeli Öğrenci Profili",
+    "subtitle": "Maliyet, kampüse yakınlık ve konforu dengeler",
+    "description": "Tüm kriterleri ölçülü biçimde ağırlıklandırır; fiyat/performans dengesi yüksek seçenekleri öne çıkarır.",
+    "ahpUpper": [1, 2, 2, 3, 3, 2, 2, 3, 3, 1, 2, 2, 2, 2, 1]
+  },
+  {
+    "id": "butce-odakli",
+    "name": "Bütçe Odaklı Profil",
+    "subtitle": "Kira + aidat maliyetini en düşükte tutar",
+    "description": "Aylık toplam maliyet kriterine baskın öncelik verir; paylaşımlı oda ve ekonomik yurtları öne alır.",
+    "ahpUpper": [3, 4, 7, 7, 7, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1]
+  },
+  {
+    "id": "ulasim-yakinlik",
+    "name": "Ulaşım ve Yakınlık Odaklı",
+    "subtitle": "Yolda geçen süreyi minimize eder",
+    "description": "Kampüse Haversine mesafesi ve toplu taşıma erişim puanını ön planda tutar.",
+    "ahpUpper": [0.5, 0.5, 2, 2, 3, 1, 4, 3, 6, 3, 3, 5, 0.5, 2, 2]
+  },
+  {
+    "id": "konfor-guvenlik",
+    "name": "Konfor ve Bina Güvenliği Odaklı",
+    "subtitle": "Yeni bina, yüksek konfor ve güvenli çevre",
+    "description": "Deprem yönetmelikli genç binaları, yüksek yaşam konforunu ve sosyal çevresi güçlü semtleri tercih eder.",
+    "ahpUpper": [1, 1, 0.333333, 0.5, 0.5, 1, 0.333333, 0.5, 0.5, 0.25, 0.333333, 0.333333, 2, 2, 1]
+  }
+]

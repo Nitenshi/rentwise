@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ytu-davutpasa",
+    "name": "YTÜ Davutpaşa Kampüsü",
+    "district": "Esenler",
+    "side": "Avrupa",
+    "lat": 41.0255,
+    "lon": 28.8895,
+    "description": "Yıldız Teknik Üniversitesi ana mühendislik ve fen-edebiyat kampüsü (M1A Davutpaşa-YTÜ metro durağı)."
+  },
+  {
+    "id": "ytu-besiktas",
+    "name": "YTÜ Yıldız (Beşiktaş) Kampüsü",
+    "district": "Beşiktaş",
+    "side": "Avrupa",
+    "lat": 41.0516,
+    "lon": 29.0108,
+    "description": "Beşiktaş merkez yerleşkesi, Barbaros Bulvarı ve vapur/metrobüs hatlarına yakın."
+  },
+  {
+    "id": "itu-ayazaga",
+    "name": "İTÜ Ayazağa (Maslak) Kampüsü",
+    "district": "Sarıyer",
+    "side": "Avrupa",
+    "lat": 41.1055,
+    "lon": 29.0236,
+    "description": "M2 İTÜ-Ayazağa metro bağlantılı Maslak ana yerleşkesi."
+  },
+  {
+    "id": "iu-beyazit",
+    "name": "İÜ Beyazıt Merkez Kampüsü",
+    "district": "Fatih",
+    "side": "Avrupa",
+    "lat": 41.0122,
+    "lon": 28.9636,
+    "description": "Tarihi yarımada merkez yerleşkesi (T1 Tramvay ve M2 Vezneciler metro hattı)."
+  }
+]
