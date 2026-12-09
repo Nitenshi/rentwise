@@ -1,0 +1,196 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\definecolor{rwBg}{HTML}{F7F5F0}
+\definecolor{rwText}{HTML}{1B1B18}
+\definecolor{rwTerracotta}{HTML}{C85A32}
+\definecolor{rwForest}{HTML}{2D6A4F}
+\definecolor{rwBlue}{HTML}{2B5B84}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamercolor{background canvas}{bg=rwBg}
+\setbeamercolor{normal text}{fg=rwText}
+\setbeamercolor{frametitle}{bg=rwTerracotta,fg=white}
+\setbeamercolor{title}{fg=rwText}
+\setbeamercolor{structure}{fg=rwTerracotta}
+\setbeamercolor{block title}{bg=rwBlue,fg=white}
+\setbeamercolor{block body}{bg=white,fg=rwText}
+\setbeamertemplate{navigation symbols}{}
+
+\title[RentWise]{RentWise}
+\subtitle{Üniversite Öğrencileri İçin AHP + TOPSIS + Haversine Tabanlı Ev ve Yurt Seçim Karar Destek Sistemi}
+\author[Arı, Alagöz, Alagöz]{Süleyman Çağrı Arı \and Kerem Alagöz \and Sıla Alagöz}
+\date{Aralık 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}
+    \small GitHub: \texttt{https://github.com/Nitenshi/rentwise}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Proje Ekibi ve Görev Dağılımı}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Süleyman Çağrı Arı}
+        \small
+        \begin{itemize}
+          \item AHP özvektör ve $CR < 0.10$ otomatik onarım motoru.
+          \item TOPSIS, WSM/SAW, Spearman $\rho$ ve Duyarlılık analizi.
+          \item Haversine mesafe ve Node.js REST API.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Kerem Alagöz}
+        \small
+        \begin{itemize}
+          \item Son kullanıcı arayüzü (\emph{Ev Bul}), Koyu Mod ve TR/EN desteği.
+          \item Leaflet/OpenStreetMap ve çevrimdışı SVG harita.
+          \item Radar/katkı grafikleri ve canlı demo akışı.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Sıla Alagöz}
+        \small
+        \begin{itemize}
+          \item Eskişehir 4 kampüs ve 40 anonim ilan veri seti.
+          \item KVKK/etik doğrulaması ve 20 senaryoluk İP-4 testi.
+          \item Proje raporu, sunum ve TÜBİTAK 2209-A analizi.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Problem ve İhtiyaç}
+  \begin{itemize}
+    \item Öğrenciler kira+aidat, kampüse mesafe, ulaşım, bina yaşı, konfor ve çevre olanakları gibi 6 çelişkili kriter arasında karar vermekte zorlanmaktadır.
+    \item Klasik emlak portalları yalnızca statik fiyat sıralaması yapar; kişisel öncelik ağırlıklarını birleştirmez.
+    \item Düz sohbet botları (LLM) güncel mesafe/matris hesabı yapamaz ve halüsinasyon riski taşır.
+    \item \textbf{RentWise}, "Neden bu ev 1. sırada?" sorusunu deterministik matematik ve günlük Türkçe gerekçelerle açıklar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Amaç, Hedef Kitle ve Kapsam Sınırı}
+  \begin{block}{Eskişehir Kampüs Kapsamı (4 Kampüs + 40 Anonim İlan)}
+    \begin{itemize}
+      \item ESOGÜ Meşelik Kampüsü (Odunpazarı), Anadolu Üniversitesi Yunus Emre Kampüsü (Tepebaşı)
+      \item ESTÜ İki Eylül Kampüsü (Tepebaşı), ESOGÜ Bademlik Kampüsü (Odunpazarı)
+    \end{itemize}
+  \end{block}
+  \begin{block}{Kapsam Dışı}
+    Anti-bot korumalı sitelerden izinsiz veri kazıma, online ödeme/sözleşme ve telefon/kimlik/kapı no gibi kişisel veriler.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Özgün Değer ve Sistem Akışı}
+  \begin{center}
+    \textbf{Kampüs \& Kısıtlar} $\rightarrow$ \textbf{Haversine} $\rightarrow$ \textbf{AHP ($CR < 0.10$)} $\rightarrow$ \textbf{TOPSIS \& WSM} $\rightarrow$ \textbf{Türkçe Açıklama \& Harita}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Tutarsızlık Koruması:} Çelişkili ikili tercihlerde en sorunlu çift tespit edilir ve tek tıkla onarılır.
+    \item \textbf{Sade Kullanıcı Deneyimi:} Matematiksel ayrıntılar tooltip ve Analiz Paneli arkasına alınmıştır.
+    \item \textbf{Çapraz Doğrulama:} TOPSIS sıralaması her işlemde WSM/SAW ve Spearman $\rho$ ile doğrulanır.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Matematiksel Model I: Haversine ve AHP}
+  \begin{block}{Haversine Mesafe ($R = 6371$ km)}
+    \[
+      a = \sin^2\left(\frac{\Delta\phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta\lambda}{2}\right), \quad d = 2R \cdot \operatorname{atan2}\left(\sqrt{a}, \sqrt{1-a}\right)
+    \]
+  \end{block}
+  \begin{block}{Analitik Hiyerarşi Süreci (Saaty 1--9)}
+    \[
+      A w = \lambda_{\max} w, \quad CI = \frac{\lambda_{\max} - n}{n - 1}, \quad CR = \frac{CI}{RI} \quad (n=6 \Rightarrow RI = 1.24)
+    \]
+    $CR < 0.10$ tutarlıdır; örnek tutarsız matrisler $0.8582 \rightarrow 0.0124$ seviyesine onarılır.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Matematiksel Model II: TOPSIS ve Duyarlılık Analizi}
+  \begin{block}{TOPSIS Adımları}
+    \[
+      r_{ij} = \frac{x_{ij}}{\sqrt{\sum_k x_{kj}^2}}, \quad v_{ij} = w_j r_{ij}, \quad C_i^* = \frac{S_i^-}{S_i^+ + S_i^-} \in [0, 1]
+    \]
+  \end{block}
+  \begin{itemize}
+    \item 6 kriter: Maliyet (Min), Mesafe (Min), Ulaşım (Max), Konfor (Max), Çevre (Max), Bina Yaşı (Min).
+    \item \textbf{Duyarlılık Analizi:} Bir kriterin ağırlığı $\%5$--$\%60$ taranarak 1. sıranın değiştiği \emph{Rank Reversal} eşiği çizilir.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Teknoloji, Veri Seti ve KVKK İlkeleri}
+  \begin{itemize}
+    \item \textbf{Yazılım:} Sıfır bağımlılıklı Node.js v26 (ESM), \texttt{node:http}, \texttt{node:test}, Vanilla HTML/CSS/JS.
+    \item \textbf{Arayüz Özellikleri:} Sıcak editöryal tasarım, Koyu/Açık Mod, \textbf{TR / EN} dil desteği, Leaflet/OpenStreetMap ve saf SVG grafikler.
+    \item \textbf{KVKK ve Etik:} Kişisel veri tutulmaz; alt bilgide karar destek şeffaflık bildirimi sabittir.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{İş Paketleri ve Takvim}
+  \footnotesize
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{İş Paketi} & \textbf{Faaliyet} & \textbf{Sorumlu} & \textbf{Çıktı} \\
+    \midrule
+    İP-1: Veri & 4 Eskişehir kampüsü, 40 anonim ilan & Sıla, S. Çağrı & \texttt{src/data/*.json} \\
+    İP-2: Model & Haversine, AHP, TOPSIS, WSM, Duyarlılık & S. Çağrı & \texttt{src/core/*.js} \\
+    İP-3: Arayüz & REST API, OpenStreetMap, Koyu Mod, TR/EN & Kerem, S. Çağrı & Web Prototipi \\
+    İP-4: Test & 8 birim testi + 20 pilot senaryo & Sıla, Kerem & \texttt{validation\_results.json} \\
+    Kapanış & PDF rapor, LaTeX/PDF sunum, GitHub & Tüm Ekip & Teslim Paketi \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Risk Yönetimi ve B Planı}
+  \begin{block}{Risk 1: İnternet / Harita Servisi Kesintisi}
+    \textbf{B Planı:} Tüm veri yerel JSON'dur. OpenStreetMap yüklenemezse harita otomatik olarak Porsuk Çayı ve Eskişehir mahalle etiketli çevrimdışı SVG haritaya geçer.
+  \end{block}
+  \begin{block}{Risk 2: Tutarsız AHP Tercihleri ($CR \ge 0.10$)}
+    \textbf{B Planı:} En çelişkili ikili çift işaretlenir; tek tıkla \texttt{repairMatrix} onarımı veya alternatif kaydırıcı modu sunulur.
+  \end{block}
+\end{frame}
+
+\begin{frame}{İP-4 Pilot Test ve Doğrulama Sonuçları}
+  \begin{itemize}
+    \item \textbf{Birim \& Entegrasyon Testleri:} 8 / 8 başarılı (\texttt{node --test}).
+    \item \textbf{Pilot Senaryo Başarısı:} 20 / 20 (\%100) Eskişehir senaryosu başarılı (\texttt{node src/cli/validate.js}).
+    \item \textbf{AHP Tutarsızlık Yakalama \& Onarım:} \%100 ($CR: 0.8582 \rightarrow 0.0124$).
+    \item \textbf{Sert Kısıt İhlali:} 0 ihlal.
+    \item \textbf{Ortalama TOPSIS--WSM Spearman $\rho$:} 0.7867 (Ort. süre: 1.43 ms).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{TÜBİTAK 2209-A / Erasmus+ Potansiyeli}
+  \begin{itemize}
+    \item \textbf{TÜBİTAK 2209-A:} Açık belediye/Estram durak verileri ve öğrenci yaşam memnuniyeti anketleriyle araştırma projesine dönüştürülebilir.
+    \item \textbf{Erasmus+:} Yerleşik \textbf{TR / EN} dil desteği ile uluslararası değişim öğrencilerine şeffaf barınma rehberi sunar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Canlı Demo ve Teşekkür}
+  \begin{enumerate}
+    \item \textbf{Ev Bul:} ESOGÜ Meşelik kampüsünde profil/bütçe değişimi, doğal Türkçe öneri ve \texttt{?} tooltip detayı.
+    \item \textbf{Harita \& Kıyasla:} Canlı Eskişehir OpenStreetMap haritası, yan yana kıyaslama, Koyu Mod &amp; EN geçişi.
+    \item \textbf{Analiz Paneli:} Örnek tutarsızlık yükleme $\rightarrow$ tek tık onarım, Duyarlılık ve 20/20 İP-4 tablosu.
+  \end{enumerate}
+  \vspace{0.4cm}
+  \begin{center}
+    \textbf{Teşekkürler!} \\
+    Süleyman Çağrı Arı $\cdot$ Kerem Alagöz $\cdot$ Sıla Alagöz \\
+    \small \texttt{https://github.com/Nitenshi/rentwise}
+  \end{center}
+\end{frame}
+
+\end{document}

@@ -1,14 +1,15 @@
-# RentWise — Sunum Taslağı ve Canlı Demo Akışı (Kerem İçin Hazır Rehber)
+# RentWise — Sunum Taslağı ve Canlı Demo Akışı
 
 **Önerilen Süre:** 8–10 dakika (5–6 dk slaytlar + 3 dk canlı demo)  
-**Sunum Ekibi:** Niten & Kerem
+**Proje Ekibi:** Süleyman Çağrı Arı, Kerem Alagöz, Sıla Alagöz
 
 ---
 
 ## Slayt 1 — Kapak
 - **Başlık:** **RentWise**
 - **Alt Başlık:** Üniversite Öğrencileri İçin AHP + TOPSIS Tabanlı Çok Kriterli Ev ve Yurt Karar Destek Sistemi
-- **Ekip:** Niten & Kerem | Tarih: Aralık 2026
+- **Ekip:** Süleyman Çağrı Arı · Kerem Alagöz · Sıla Alagöz | Aralık 2026
+- **GitHub:** `https://github.com/Nitenshi/rentwise`
 
 ## Slayt 2 — Günlük Hayat Problemi (Neden RentWise?)
 - Öğrenciler her dönem başında **birbiriyle çelişen** 6 kritik soruyla karşılaşıyor: *Ucuz mu olsun, kampüse yakın mı, metroya kolay mı, bina yeni (deprem güvenli) mi, konforlu mu?*
@@ -36,10 +37,10 @@
 - **Duyarlılık Analizi:** Bir kriterin ağırlığı %5'ten %60'a çıktığında ilk 5 sırasının değiştiği **Rank Reversal** eşiğini görselleştirir.
 
 ## Slayt 7 — İş Paketleri ve Ekip Dağılımı
-- **İP-1:** Kriter, 4 kampüs, 40 anonim ilan ve 4 profil veri seti.
-- **İP-2:** Haversine, AHP, TOPSIS, WSM ve Duyarlılık çekirdek motoru.
-- **İP-3:** Sıfır bağımlılık REST API ve 5 sekmeli SVG görselleştirmeli web arayüzü.
-- **İP-4:** 8 birim testi ve 20 senaryoluk pilot doğrulama.
+- **İP-1 (Sıla Alagöz & Süleyman Çağrı Arı):** Kriter tanımı, 4 Eskişehir kampüsü, 40 anonim ilan ve 4 profil veri seti.
+- **İP-2 (Süleyman Çağrı Arı):** Haversine, AHP (CR kontrolü + onarım), TOPSIS, WSM/SAW ve Duyarlılık çekirdek motoru.
+- **İP-3 (Kerem Alagöz & Süleyman Çağrı Arı):** REST API, son kullanıcı dostu arayüz (Koyu Mod, TR/EN), Leaflet/OpenStreetMap + çevrimdışı SVG harita.
+- **İP-4 (Sıla Alagöz & Kerem Alagöz):** 8 birim testi, 20 senaryoluk Eskişehir pilot doğrulama, rapor ve sunum hazırlığı.
 
 ## Slayt 8 — İP-4 Pilot Test ve Doğrulama Sonuçları
 - **8 / 8** birim & entegrasyon testi geçti (`node --test`).

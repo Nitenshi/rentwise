@@ -11,8 +11,9 @@ Bu belge, `Ogrenci_Proje_Cercevesi.pdf` şablonundaki tüm başlıkları ve tesl
 - **Kısa Adı (Akronim):** **RentWise**
 
 ### 2. Proje Ekibi ve Görev Dağılımı
-- **Niten:** Veri seti derleme/anonimleştirme, AHP, TOPSIS, WSM/SAW ve Haversine matematiksel karar motorunun kodlanması, backend API ve birim/senaryo testlerinin geliştirilmesi.
-- **Kerem:** Problem tanımı ve benzer sistemlerin analizi, kullanıcı profilleri/kriter tasarımına katkı, arayüz kullanılabilirlik ve duyarlılık senaryolarının değerlendirilmesi, proje dokümantasyonu ve sunum materyallerinin hazırlanması.
+- **Süleyman Çağrı Arı:** Matematiksel modelleme ve çekirdek karar motoru (AHP özvektör/CR onarımı, TOPSIS, WSM/SAW, Haversine mesafe ve duyarlılık analizi) ile sıfır bağımlılıklı HTTP REST API (`src/core/*`, `src/server.js`) geliştirme.
+- **Kerem Alagöz:** Son kullanıcı odaklı web arayüzü tasarımı (`Ev Bul`, Koyu/Açık Mod, TR/EN dil desteği), etkileşimli Leaflet/OpenStreetMap + SVG grafik entegrasyonu (`public/*`) ve canlı demo akışının hazırlanması.
+- **Sıla Alagöz:** Eskişehir 4 kampüs + 40 anonim ilan veri setinin derlenmesi ve KVKK/etik doğrulaması (`src/data/*`), 20 senaryoluk İP-4 pilot test ve doğrulama analizi (`tests/*`, `src/cli/validate.js`), proje sonuç raporu ve sunum materyallerinin hazırlanması.
 
 ### 3. Proje Konusu ve Teknik Odak
 - **Anahtar Kavramlar:** Çok Kriterli Karar Verme (AHP + TOPSIS), Coğrafi Mesafe Modellemesi (Haversine), Duyarlılık ve Sıra Değişimi Analizi (Rank Reversal).
@@ -41,7 +42,7 @@ Kampüs & Sert Kısıt Girişi + AHP Tercihleri
 ```
 
 ### 7. Proje İçin Neler Gerekli? (Veri, Araçlar ve Etik Sınırlar)
-- **Yazılım ve Teknolojiler:** Sıfır dış bağımlılıklı **Node.js (v26, ESM)**, dahili `node:http` REST API, `node:test` test koşucusu, Vanilla HTML5/CSS3/ES Modules, saf SVG görselleştirme, Git/GitHub.
+- **Yazılım ve Teknolojiler:** Sıfır dış bağımlılıklı **Node.js (v26, ESM)**, dahili `node:http` REST API, `node:test` test koşucusu, Vanilla HTML5/CSS3/ES Modules (Koyu/Açık tema + TR/EN çok dilli arayüz), Leaflet/OpenStreetMap + çevrimdışı saf SVG görselleştirme, Git/GitHub.
 - **Veri Kaynağı:** 4 Eskişehir üniversite kampüsünün gerçek WGS84 koordinatları ve ekip tarafından oluşturulan 40 adet tamamen anonim, KVKK uyumlu örnek konut/yurt/oda veri seti (`src/data/listings.json`). Gerçek emlak portalları anti-bot koruması ve KVKK sınırları nedeniyle kazınmamış, bunun yerine gerçek Eskişehir mahalle koordinatları ve kira aralıkları modellenmiştir.
 - **Etik, KVKK ve Sorumlu Sistem İlkeleri:**
   - İlanlarda ev sahibi adı, telefon numarası, T.C. kimlik no, tam kapı numarası veya yüz fotoğrafı kesinlikle yer almaz.
@@ -55,13 +56,13 @@ Kampüs & Sert Kısıt Girişi + AHP Tercihleri
 
 ### 9. Proje Takvimi ve Risk Planı (B Planı)
 
-| Aşama / Dönem | İş Paketi | Yapılan Temel Faaliyetler | Somut Çıktı |
-| :--- | :--- | :--- | :--- |
-| 1. Aşama | İP-1: Fikir, Kapsam ve Veri Hazırlığı | Kriter seti, 4 kampüs koordinatı, 40 anonim ilan ve 4 profilin oluşturulması | `src/data/*.json` ve sistem mimarisi |
-| 2. Aşama | İP-2: Matematiksel Model Geliştirme | Haversine, AHP (CR + onarım), TOPSIS, WSM/SAW ve Duyarlılık algoritmalarının yazılması | `src/core/*.js` çekirdek kütüphanesi |
-| 3. Aşama | İP-3: Arayüz ve Sistem Entegrasyonu | HTTP REST API, 5 sekmeli web arayüzü ve saf SVG grafiklerin (harita, radar, çizgi) geliştirilmesi | Çalışan uçtan uca web prototipi |
-| 4. Aşama | İP-4: Pilot Test ve Doğrulama | 8 birim testi + 20 pilot senaryo koşumu, tutarlılık ve hız ölçümleri | `validation_results.json` ve test raporu |
-| 5. Aşama | Kapanış, Git ve Sunum | README, sonuç raporu, sunum taslağı ve sınıf içi canlı demo hazırlığı | Git deposu, rapor ve sunum |
+| Aşama / Dönem | İş Paketi | Yapılan Temel Faaliyetler | Sorumlu Üye(ler) | Somut Çıktı |
+| :--- | :--- | :--- | :--- | :--- |
+| 1. Aşama | İP-1: Fikir, Kapsam ve Veri Hazırlığı | Kriter seti, 4 Eskişehir kampüsü, 40 anonim ilan ve 4 profilin oluşturulması | Sıla Alagöz, Süleyman Çağrı Arı | `src/data/*.json` ve sistem mimarisi |
+| 2. Aşama | İP-2: Matematiksel Model Geliştirme | Haversine, AHP (CR + onarım), TOPSIS, WSM/SAW ve Duyarlılık algoritmalarının yazılması | Süleyman Çağrı Arı | `src/core/*.js` çekirdek kütüphanesi |
+| 3. Aşama | İP-3: Arayüz ve Sistem Entegrasyonu | HTTP REST API, son kullanıcı ekranları, OpenStreetMap + SVG harita, Koyu Mod ve TR/EN | Kerem Alagöz, Süleyman Çağrı Arı | Çalışan uçtan uca web prototipi |
+| 4. Aşama | İP-4: Pilot Test ve Doğrulama | 8 birim testi + 20 Eskişehir pilot senaryosu koşumu, tutarlılık ve hız ölçümleri | Sıla Alagöz, Kerem Alagöz | `validation_results.json` ve test raporu |
+| 5. Aşama | Kapanış, Git ve Sunum | PDF rapor, PDF/LaTeX sunum, README ve sınıf içi canlı demo hazırlığı | Tüm Ekip | GitHub deposu, PDF rapor ve sunum |
 
 **Teknik Riskler ve B Planı:**
 1. *Risk:* Canlı sunum sırasında harita veya dış API servislerinin internet kesintisi nedeniyle çalışmaması.  
@@ -89,5 +90,5 @@ RentWise prototipi, açık belediye/OpenStreetMap toplu taşıma durak verileri 
 1. **Gerçekçilik:** Ücretsiz/açık ve sıfır bağımlılıklı araçlarla (Node.js + saf SVG) tamamlandı. ✅
 2. **Analitik Katkı:** CRUD ötesinde AHP özvektör analizi, CR onarımı, TOPSIS, WSM/Spearman ve Duyarlılık Analizi içeriyor. ✅
 3. **İnsan Kontrolü ve Etik:** Tutarsızlık uyarısı, insan onaylı düzeltme, %100 anonim veri ve etik sorumluluk bildirimi mevcut. ✅
-4. **Ölçülebilirlik:** 8 birim testi ve 20 pilot senaryo üzerinde %100 başarı, 0 kısıt ihlali ve $\rho = 0.7888$ ölçüldü. ✅
+4. **Ölçülebilirlik:** 8 birim testi ve 20 pilot senaryo üzerinde %100 başarı, 0 kısıt ihlali ve $\rho = 0.7867$ ölçüldü. ✅
 5. **Sürdürülebilirlik:** TÜBİTAK 2209-A ve Erasmus+ projelerine taşınabilecek modüler mimariye sahip. ✅

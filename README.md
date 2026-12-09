@@ -101,5 +101,10 @@ rentwise/
 
 ---
 
+## Ekip
+- **Süleyman Çağrı Arı** — Matematiksel Karar Motoru (AHP, TOPSIS, WSM, Haversine, Duyarlılık) & REST API
+- **Kerem Alagöz** — Son Kullanıcı Web Arayüzü (Koyu/Açık Mod, TR/EN), OpenStreetMap & SVG Görselleştirme
+- **Sıla Alagöz** — Eskişehir Veri Seti & KVKK Doğrulaması, İP-4 Pilot Test Analizi, Rapor & Sunum
+
 ## Etik ve KVKK Bildirimi
 RentWise tamamen anonim örneklem verileriyle çalışır; kişisel veri (isim, telefon, açık kapı numarası, yüz fotoğrafı) saklamaz ve kesin hukuki/finansal hüküm yerine şeffaf karar desteği sunar.
