@@ -1,38 +1,38 @@
 [
   {
-    "id": "ytu-davutpasa",
-    "name": "YTÜ Davutpaşa Kampüsü",
-    "district": "Esenler",
-    "side": "Avrupa",
-    "lat": 41.0255,
-    "lon": 28.8895,
-    "description": "Yıldız Teknik Üniversitesi ana mühendislik ve fen-edebiyat kampüsü (M1A Davutpaşa-YTÜ metro durağı)."
+    "id": "esogu-meselik",
+    "name": "ESOGÜ Meşelik Kampüsü",
+    "district": "Odunpazarı",
+    "side": "Eskişehir",
+    "lat": 39.7493,
+    "lon": 30.4748,
+    "description": "Eskişehir Osmangazi Üniversitesi ana yerleşkesi (Estram Osmangazi tramvay son durağı)."
   },
   {
-    "id": "ytu-besiktas",
-    "name": "YTÜ Yıldız (Beşiktaş) Kampüsü",
-    "district": "Beşiktaş",
-    "side": "Avrupa",
-    "lat": 41.0516,
-    "lon": 29.0108,
-    "description": "Beşiktaş merkez yerleşkesi, Barbaros Bulvarı ve vapur/metrobüs hatlarına yakın."
+    "id": "anadolu-yunusemre",
+    "name": "Anadolu Üniversitesi Yunus Emre Kampüsü",
+    "district": "Tepebaşı",
+    "side": "Eskişehir",
+    "lat": 39.7916,
+    "lon": 30.5015,
+    "description": "Anadolu Üniversitesi merkez yerleşkesi (Espark, Bağlar ve Yunusemre tramvay durakları)."
   },
   {
-    "id": "itu-ayazaga",
-    "name": "İTÜ Ayazağa (Maslak) Kampüsü",
-    "district": "Sarıyer",
-    "side": "Avrupa",
-    "lat": 41.1055,
-    "lon": 29.0236,
-    "description": "M2 İTÜ-Ayazağa metro bağlantılı Maslak ana yerleşkesi."
+    "id": "estu-ikieylul",
+    "name": "ESTÜ İki Eylül Kampüsü",
+    "district": "Tepebaşı",
+    "side": "Eskişehir",
+    "lat": 39.8147,
+    "lon": 30.5318,
+    "description": "Eskişehir Teknik Üniversitesi mühendislik ve havacılık ana kampüsü (Muttalip / Çevre Yolu hattı)."
   },
   {
-    "id": "iu-beyazit",
-    "name": "İÜ Beyazıt Merkez Kampüsü",
-    "district": "Fatih",
-    "side": "Avrupa",
-    "lat": 41.0122,
-    "lon": 28.9636,
-    "description": "Tarihi yarımada merkez yerleşkesi (T1 Tramvay ve M2 Vezneciler metro hattı)."
+    "id": "esogu-bademlik",
+    "name": "ESOGÜ Bademlik Kampüsü",
+    "district": "Odunpazarı",
+    "side": "Eskişehir",
+    "lat": 39.7618,
+    "lon": 30.5255,
+    "description": "Tarihi Odunpazarı sırtlarındaki Mimarlık ve Sanat Tasarım yerleşkesi."
   }
 ]

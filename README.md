@@ -2,7 +2,7 @@
 
 RentWise, üniversite öğrencilerinin ev, yurt ve paylaşımlı oda seçenekleri arasından bütçe, kampüse mesafe, ulaşım erişimi, yaşam konforu, çevre olanakları ve bina yaşı kriterlerini **Analitik Hiyerarşi Süreci (AHP)**, **TOPSIS** ve **Haversine** coğrafi mesafe modeliyle değerlendirerek sıralayan tam açıklanabilir bir karar destek sistemidir.
 
-> **Sıfır Dış Bağımlılık:** Uygulama yalnızca **Node.js (v20+ / v26)** standart kütüphanesi ve saf HTML/CSS/SVG ile çalışır. İnternet bağlantısı, veritabanı kurulumu veya ücretli API anahtarı gerektirmez.
+- **OpenStreetMap & Çevrimdışı B Planı:** Harita sekmesinde gerçek **Leaflet + OpenStreetMap** sokak haritası sunulur; internet yoksa otomatik olarak Porsuk Çayı ve mahalle etiketli yerel **SVG** haritaya geçilir.
 
 ---
 
@@ -36,6 +36,7 @@ Kampüs & Sert Kısıt Seçimi + AHP İkili Tercihleri
 ## Kurulum ve Çalıştırma
 
 ### 1. Web Uygulamasını Başlatma
+Windows'ta tek tıkla başlatmak için `RentWise_Baslat.bat` dosyasına çift tıklayabilir veya terminalden çalıştırabilirsiniz:
 ```bash
 node src/server.js
 ```
@@ -75,8 +76,8 @@ rentwise/
 │   │   ├── sensitivity.js  # %5-%60 ağırlık duyarlılık ve rank reversal analizi
 │   │   └── engine.js       # Uçtan uca karar motoru
 │   └── data/
-│       ├── campuses.json   # 4 İstanbul üniversite kampüsü
-│       ├── listings.json   # 40 anonim KVKK uyumlu konut ilanı
+│       ├── campuses.json   # 4 Eskişehir üniversite kampüsü (ESOGÜ, Anadolu Üni, ESTÜ)
+│       ├── listings.json   # 40 anonim KVKK uyumlu Eskişehir konut ilanı
 │       ├── presets.json    # 4 tutarlı öğrenci profili
 │       └── scenarios.json  # 20 pilot test senaryosu
 ├── tests/
@@ -95,8 +96,8 @@ rentwise/
 - **Pilot Senaryo Başarısı:** `20 / 20 (%100)`
 - **AHP Tutarlılık Yakalama & Onarım:** `%100`
 - **Sert Kısıt İhlali:** `0`
-- **Ortalama TOPSIS–WSM Spearman Korelasyonu ($\rho$):** `0.7888`
-- **Ortalama Değerlendirme Süresi:** `0.73 ms`
+- **Ortalama TOPSIS–WSM Spearman Korelasyonu ($\rho$):** `0.7867`
+- **Ortalama Değerlendirme Süresi:** `1.43 ms`
 
 ---
 

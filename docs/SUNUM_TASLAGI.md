@@ -16,7 +16,7 @@
 - Düz yapay zeka sohbetlerine sorulduğunda ise matematiksel tutarlılık yok ve halüsinasyon riski var.
 
 ## Slayt 3 — Proje Amacı, Hedef Kitle ve Kapsam
-- **Hedef Kitle:** İstanbul'daki üniversite öğrencileri (prototipte 4 kampüs: YTÜ Davutpaşa, YTÜ Beşiktaş, İTÜ Ayazağa, İÜ Beyazıt ve 40 anonim ilan).
+- **Hedef Kitle:** Eskişehir'deki üniversite öğrencileri (prototipte 4 gerçek kampüs: ESOGÜ Meşelik, Anadolu Üniversitesi Yunus Emre, ESTÜ İki Eylül, ESOGÜ Bademlik ve 40 anonim Eskişehir mahalle ilanı).
 - **Kapsam Sınırı:** Kişisel veri (isim, telefon, kapı no) tutulmaz; tamamen anonim ve karar destek odaklıdır.
 
 ## Slayt 4 — Sistem Mimarisi ve Özgün Değer
@@ -46,8 +46,8 @@
 - **20 / 20 (%100)** pilot senaryo başarıyla doğrulandı (`node src/cli/validate.js`).
 - **%100** AHP tutarsızlık yakalama & onarım başarısı (`CR=0.8582 → 0.0124`).
 - **0** sert kısıt ihlali.
-- **0.7888** ortalama TOPSIS–WSM Spearman $\rho$ korelasyonu.
-- **0.73 ms** ortalama değerlendirme süresi.
+- **0.7867** ortalama TOPSIS–WSM Spearman $\rho$ korelasyonu.
+- **1.43 ms** ortalama değerlendirme süresi.
 
 ## Slayt 9 — Etik, KVKK ve Risk B Planı
 - **KVKK:** Telefon, ad, kimlik, açık kapı numarası yok; karar destek şeffaflık bildirimi her ekranda sabit.
@@ -59,10 +59,10 @@
 
 ## Slayt 11 — Canlı Demo (3 Dakikalık Adım Adım Senaryo)
 *(Sunum sırasında tarayıcıda `http://localhost:3000` açılır)*
-1. **Kampüs & Profil Değişimi (30 sn):** `YTÜ Davutpaşa` seçiliyken `Bütçe Odaklı` ve `Konfor & Güvenlik` profillerine tıklayıp #1 sıradaki ilanın nasıl değiştiğini gösterin.
-2. **AHP Tutarsızlık Yakalama & Onarım (45 sn):** AHP matrisinde bir değeri bilinçli olarak çelişkili (`9` veya `1/9`) yapın → Kırmızı `CR >= 0.10` uyarısını gösterin → **"Tutarsızlığı Otomatik Düzelt"** butonuna basıp CR'nin `< 0.10`'a düştüğünü canlı izletin.
-3. **Harita, Radar & Duyarlılık (45 sn):** `2. Harita & Karşılaştırma` sekmesinde noktaların üzerine gelip radar grafiğini gösterin; `3. Duyarlılık Analizi` sekmesinde `Maliyet` kriterindeki sıra değişimi (rank reversal) dikey çizgilerini gösterin.
-4. **Canlı İlan Ekleme & Doğrulama (30 sn):** `4. Yeni İlan Ekle` sekmesinden yeni bir ilan ekleyip sıralamaya girdiğini, ardından `5. Doğrulama & Metrikler` sekmesinde 20/20 test tablosunu gösterin.
+1. **Ev Bul — Kampüs & Profil Değişimi (30 sn):** `ESOGÜ Meşelik` seçiliyken `En Ekonomik` ve `Yeni & Konforlu` haplarına tıklayıp 1. sıradaki önerinin ve doğal Türkçe açıklamanın nasıl değiştiğini gösterin.
+2. **Harita & Kıyasla (45 sn):** `Harita & Kıyasla` sekmesinde gerçek Eskişehir OpenStreetMap haritası üzerinde 2/4/7 km halkalarını, renkli pinleri ve yan yana kıyaslama tablosunu gösterin.
+3. **Analiz Paneli — AHP Tutarsızlık & Duyarlılık (45 sn):** Sağ üstten `Analiz Paneli`'ni açın → **"Örnek Tutarsızlık Testi Yükle"** butonuna basın → Kırmızı `CR >= 0.10` uyarısını gösterip **"Tutarsızlığı Otomatik Düzelt"** ile CR'nin `< 0.10`'a düştüğünü canlı izletin; ardından `Duyarlılık Analizi` sekmesindeki rank reversal çizgilerini gösterin.
+4. **İlan Ekle & Doğrulama (30 sn):** `İlan Ekle` sekmesinden Eskişehir'de bir mahalle seçip yeni ilan ekleyin, `Ev Bul` sıralamasına girdiğini ve son olarak `Analiz Paneli > Doğrulama & Metrikler` sekmesinde 20/20 test tablosunu gösterin.
 
 ## Slayt 12 — Teşekkür & Sorular
 - GitHub Deposu & Canlı Prototip: `RentWise`

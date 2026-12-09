@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RentWise — Öğrenciler İçin Akıllı Ev ve Yurt Rehberi</title>
+  <title>RentWise — Eskişehir Öğrencileri İçin Akıllı Ev ve Yurt Rehberi</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -53,10 +55,10 @@
           <div class="search-field">
             <div class="field-row-head">
               <label for="maxBudgetInput">En fazla aylık bütçen</label>
-              <strong id="maxBudgetLabel" class="accent-value">22.000 TL</strong>
+              <strong id="maxBudgetLabel" class="accent-value">18.000 TL</strong>
             </div>
-            <input id="maxBudgetInput" type="range" min="6000" max="30000" step="500" value="22000" />
-            <div class="range-scale"><span>6.000 TL</span><span>30.000 TL</span></div>
+            <input id="maxBudgetInput" type="range" min="5000" max="25000" step="500" value="18000" />
+            <div class="range-scale"><span>5.000 TL</span><span>25.000 TL</span></div>
           </div>
 
           <div class="search-field">
@@ -88,9 +90,9 @@
               <div class="filter-item">
                 <div class="field-row-head">
                   <label for="maxDistanceInput">Kampüse en fazla mesafe</label>
-                  <strong id="maxDistanceLabel">15 km</strong>
+                  <strong id="maxDistanceLabel">10 km</strong>
                 </div>
-                <input id="maxDistanceInput" type="range" min="1" max="25" step="0.5" value="15" />
+                <input id="maxDistanceInput" type="range" min="1" max="15" step="0.5" value="10" />
               </div>
               <div class="filter-item">
                 <div class="field-row-head">
@@ -146,11 +148,11 @@
       <div class="two-col-grid">
         <div class="card">
           <div class="card-head">
-            <h3>Kampüs Çevresi Konum Haritası</h3>
-            <span class="muted-note">Halkalar: 3 km, 7 km ve 12 km</span>
+            <h3>Eskişehir Kampüs Çevresi Haritası</h3>
+            <span class="soft-tag" id="mapModeBadge">Harita yükleniyor...</span>
           </div>
-          <div id="svgMapContainer" class="svg-box"></div>
-          <div id="mapHoverCard" class="map-hover-card">Haritadaki bir noktanın üzerine gelerek veya tıklayarak ilan detayını görebilirsin.</div>
+          <div id="interactiveMap" class="interactive-map"></div>
+          <div id="mapHoverCard" class="map-hover-card">Haritadaki bir işaretçinin üzerine gelerek veya tıklayarak ilan detayını görebilirsin.</div>
         </div>
 
         <div class="card">
@@ -191,7 +193,7 @@
           <div class="form-grid">
             <label>
               <span>İlan Başlığı</span>
-              <input type="text" name="title" class="input-control" required minlength="4" maxlength="90" placeholder="Örn: Beşiktaş Ihlamur Aydınlık 1+1" />
+              <input type="text" name="title" class="input-control" required minlength="4" maxlength="90" placeholder="Örn: Büyükdere Estram Yanı Aydınlık 1+1" />
             </label>
             <label>
               <span>Semt / İlçe</span>
@@ -244,11 +246,11 @@
             <div class="coords-grid">
               <label>
                 <span>Enlem (Lat)</span>
-                <input type="number" step="0.0001" name="lat" id="newLatInput" class="input-control" required value="41.0490" />
+                <input type="number" step="0.0001" name="lat" id="newLatInput" class="input-control" required value="39.7565" />
               </label>
               <label>
                 <span>Boylam (Lon)</span>
-                <input type="number" step="0.0001" name="lon" id="newLonInput" class="input-control" required value="29.0020" />
+                <input type="number" step="0.0001" name="lon" id="newLonInput" class="input-control" required value="30.4870" />
               </label>
             </div>
           </details>
@@ -279,17 +281,20 @@
 
       <!-- ALT SEKME 1: AHP -->
       <div id="subtab-ahp" class="subtab-panel active">
+        <div class="guide-callout">
+          <strong>Bu ekran ne işe yarar?</strong> İki kriteri (örneğin <em>Maliyet</em> ile <em>Mesafe</em>) ikili olarak kıyaslarsınız. Sistem bu cevapların birbiriyle çelişip çelişmediğini <strong>CR</strong> (Tutarlılık Oranı) ile denetler. <strong>CR &lt; 0.10</strong> ise ağırlıklar tutarlıdır; çelişki çıkarsa <em>"Tutarsızlığı Otomatik Düzelt"</em> tek tıkla matrisi dengeler.
+        </div>
         <div class="two-col-grid">
           <div class="card">
             <div class="card-head">
               <h3>AHP Saaty (1–9) İkili Karşılaştırmaları</h3>
-              <span class="muted-note">Alt üçgen 1/x olarak otomatik hesaplanır</span>
+              <button type="button" id="loadInconsistentDemoBtn" class="btn-secondary btn-sm">Örnek Tutarsızlık Testi Yükle</button>
             </div>
             <div class="ahp-status-card" id="ahpStatusCard">
               <div class="ahp-metrics-row">
-                <span><strong>&lambda;<sub>max</sub>:</strong> <span id="ahpLambda">-</span></span>
-                <span><strong>CI:</strong> <span id="ahpCi">-</span></span>
-                <span><strong>CR:</strong> <span id="ahpCr">-</span></span>
+                <span title="Özdeğer ölçütü; kriter sayısına (6) ne kadar yakınsa o kadar tutarlıdır."><strong>&lambda;<sub>max</sub> (Özdeğer):</strong> <span id="ahpLambda">-</span></span>
+                <span title="Tutarlılık İndeksi"><strong>CI (İndeks):</strong> <span id="ahpCi">-</span></span>
+                <span title="0.10 altı tutarlı kabul edilir"><strong>CR (Tutarlılık):</strong> <span id="ahpCr">-</span></span>
               </div>
               <p id="ahpStatusMsg" class="ahp-msg"></p>
               <button type="button" id="repairAhpBtn" class="btn-danger hidden">Tutarsızlığı Otomatik Düzelt</button>
@@ -314,6 +319,9 @@
 
       <!-- ALT SEKME 2: DUYARLILIK ANALİZİ -->
       <div id="subtab-sensitivity" class="subtab-panel">
+        <div class="guide-callout">
+          <strong>Bu ekran ne işe yarar?</strong> Seçtiğiniz tek bir kriterin (örneğin <em>Maliyet</em>) önemini %5'ten %60'a çıkardığımızda ilk 5 sıradaki evlerin yer değiştirip değiştirmediğini test eder. Dikey kırmızı kesik çizgiler, <strong>1. sıradaki önerinin değiştiği kritik eşiği</strong> gösterir.
+        </div>
         <div class="card">
           <div class="sensitivity-header">
             <div>
@@ -339,6 +347,9 @@
 
       <!-- ALT SEKME 3: DOĞRULAMA -->
       <div id="subtab-validation" class="subtab-panel">
+        <div class="guide-callout">
+          <strong>Bu ekran ne işe yarar?</strong> Sistemin 20 farklı gerçekçi Eskişehir öğrenci senaryosunda doğru çalışıp çalışmadığını tek tuşla test eder (İP-4 doğrulama paketi). Sunum sırasında veya teslim raporu için sonuçları <strong>JSON</strong> ya da <strong>CSV</strong> olarak indirebilirsiniz.
+        </div>
         <div class="card">
           <div class="card-head">
             <div>

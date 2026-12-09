@@ -13,12 +13,12 @@ import { runValidationSuite } from '../src/cli/validate.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../src/data');
 
-test('Haversine mesafesi İstanbul kampüsleri arasında gerçekçi km döndürür', () => {
-  // YTÜ Davutpaşa (41.0255, 28.8895) <-> YTÜ Beşiktaş (41.0516, 29.0108) ~ 10.6 km
-  const km = haversineKm(41.0255, 28.8895, 41.0516, 29.0108);
-  assert.ok(km > 9.5 && km < 12.0, `Beklenen 9.5-12.0 km, gelen: ${km}`);
-  assert.equal(haversineKm(41.0, 29.0, 41.0, 29.0), 0);
-  assert.ok(estimateTravelMinutes(km, 8) >= 15);
+test('Haversine mesafesi Eskişehir kampüsleri arasında gerçekçi km döndürür', () => {
+  // ESOGÜ Meşelik (39.7493, 30.4748) <-> Anadolu Yunus Emre (39.7916, 30.5015) ~ 5.2 km
+  const km = haversineKm(39.7493, 30.4748, 39.7916, 30.5015);
+  assert.ok(km > 4.5 && km < 6.2, `Beklenen 4.5-6.2 km, gelen: ${km}`);
+  assert.equal(haversineKm(39.75, 30.48, 39.75, 30.48), 0);
+  assert.ok(estimateTravelMinutes(km, 8) >= 10);
 });
 
 test('AHP tamamen eşit matriste CR = 0 ve eşit ağırlık üretir', () => {
@@ -96,7 +96,7 @@ test('Duyarlılık analizi ağırlık taraması üretir ve rank reversal bilgisi
   const listings = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'listings.json'), 'utf8')).slice(0, 8);
   const enriched = listings.map((l) => ({
     ...l,
-    distanceKm: haversineKm(41.0255, 28.8895, l.lat, l.lon),
+    distanceKm: haversineKm(39.7493, 30.4748, l.lat, l.lon),
     totalCost: l.rent + (l.dues || 0)
   }));
   const baseWeights = {

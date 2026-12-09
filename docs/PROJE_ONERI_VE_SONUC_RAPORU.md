@@ -26,7 +26,7 @@ Bu belge, `Ogrenci_Proje_Cercevesi.pdf` şablonundaki tüm başlıkları ve tesl
 
 ### 5. Projenin Amacı, Hedef Kitlesi ve Kapsam Sınırı
 - **Amaç:** Öğrencinin belirlediği sert kısıtlar (maksimum bütçe, kampüse maksimum mesafe, bina yaşı, konut türü) ve öncelik tercihleri doğrultusunda barınma seçeneklerini şeffaf, tutarlı ve tekrarlanabilir bir matematiksel skorla sıralamak.
-- **Hedef Kitle:** Üniversite öğrencileri (öncelikli olarak İstanbul'daki 4 örnek kampüs: YTÜ Davutpaşa, YTÜ Beşiktaş, İTÜ Ayazağa, İÜ Beyazıt), öğrenci yurt ve barınma danışma birimleri.
+- **Hedef Kitle:** Üniversite öğrencileri (prototipte Eskişehir'deki 4 gerçek kampüs: **ESOGÜ Meşelik**, **Anadolu Üniversitesi Yunus Emre**, **ESTÜ İki Eylül**, **ESOGÜ Bademlik** ve 40 anonim mahalle ilanı), öğrenci yurt ve barınma danışma birimleri.
 - **Kapsam Dışı:** Gerçek zamanlı emlak sitelerinden izinsiz veri kazıma (scraping), online ödeme/sözleşme imzalama, kira hukuku danışmanlığı ve kişisel ev sahibi iletişim bilgisi barındırma.
 
 ### 6. Özgün Değer ve Çalışma Mantığı (Sistem Akışı)
@@ -42,7 +42,7 @@ Kampüs & Sert Kısıt Girişi + AHP Tercihleri
 
 ### 7. Proje İçin Neler Gerekli? (Veri, Araçlar ve Etik Sınırlar)
 - **Yazılım ve Teknolojiler:** Sıfır dış bağımlılıklı **Node.js (v26, ESM)**, dahili `node:http` REST API, `node:test` test koşucusu, Vanilla HTML5/CSS3/ES Modules, saf SVG görselleştirme, Git/GitHub.
-- **Veri Kaynağı:** 4 İstanbul üniversite kampüsünün gerçek WGS84 koordinatları ve ekip tarafından oluşturulan 40 adet tamamen anonim, KVKK uyumlu örnek konut/yurt/oda veri seti (`src/data/listings.json`).
+- **Veri Kaynağı:** 4 Eskişehir üniversite kampüsünün gerçek WGS84 koordinatları ve ekip tarafından oluşturulan 40 adet tamamen anonim, KVKK uyumlu örnek konut/yurt/oda veri seti (`src/data/listings.json`). Gerçek emlak portalları anti-bot koruması ve KVKK sınırları nedeniyle kazınmamış, bunun yerine gerçek Eskişehir mahalle koordinatları ve kira aralıkları modellenmiştir.
 - **Etik, KVKK ve Sorumlu Sistem İlkeleri:**
   - İlanlarda ev sahibi adı, telefon numarası, T.C. kimlik no, tam kapı numarası veya yüz fotoğrafı kesinlikle yer almaz.
   - Tüm skorlar %100 deterministik matematiksel formüllerle üretilir; arayüzde karar destek aracı olduğu ve kesin hukuki/finansal hüküm vermediği açıkça belirtilir.
@@ -50,7 +50,7 @@ Kampüs & Sert Kısıt Girişi + AHP Tercihleri
 ### 8. Yapılacak Faaliyetler (Temel İş Paketleri)
 - **İP-1 Hazırlık ve Veri:** Literatür/benzer uygulama incelemesi, 6 kriterin belirlenmesi, 4 kampüs ve 40 anonim ilan veri setinin (`campuses.json`, `listings.json`, `presets.json`) hazırlanması.
 - **İP-2 Çekirdek Model / Algoritma:** `haversine.js`, `ahp.js` (özvektör + CR + otomatik onarım), `topsis.js` (TOPSIS + WSM/SAW + Spearman $\rho$ + Türkçe gerekçe), `sensitivity.js` ve `engine.js` modüllerinin kodlanması.
-- **İP-3 Arayüz ve Entegrasyon:** Sıfır bağımlılıklı REST API (`server.js`) ve 5 sekmeli modern web arayüzünün (Karar Motoru, Harita & Karşılaştırma, Duyarlılık Analizi, Canlı İlan Ekleme, Doğrulama Sekmesi) geliştirilmesi.
+- **İP-3 Arayüz ve Entegrasyon:** Sıfır bağımlılıklı REST API (`server.js`) ile son kullanıcı dostu 3 ana sekme (`Ev Bul`, `Harita & Kıyasla` — Leaflet/OpenStreetMap + çevrimdışı SVG, `İlan Ekle`) ve akademik kontrol/sunum için ayrılmış `Analiz Paneli` (AHP matrisi, Duyarlılık Analizi, İP-4 Doğrulama) geliştirilmiştir.
 - **İP-4 Pilot Test ve Değerlendirme:** `tests/core.test.js` birim testleri ve `src/cli/validate.js` üzerinden 20 senaryoluk pilot testin çalıştırılması, ölçüm metriklerinin raporlanması.
 
 ### 9. Proje Takvimi ve Risk Planı (B Planı)
@@ -77,8 +77,8 @@ Kampüs & Sert Kısıt Girişi + AHP Tercihleri
 - **20 Pilot Senaryo Başarısı:** `20 / 20 (%100)`
 - **AHP Tutarlılık Yakalama & Onarım Başarısı:** `%100` (tutarsız matrisler `CR=0.8582 → 0.0124` ve `CR=0.6543 → 0.0073` olarak onarılmıştır)
 - **Sert Kısıt İhlali:** `0` (bütçe, mesafe, bina yaşı ve tür filtreleri %100 korunmuştur)
-- **TOPSIS vs. WSM (SAW) Ortalama Spearman Korelasyonu ($\rho$):** `0.7888` *(iki farklı MCDA yöntemi arasında güçlü pozitif uyum; kalan ~%21 sıra ayrışması TOPSIS'in uç değerleri cezalandırma özelliğinden kaynaklanmaktadır)*
-- **Ortalama Senaryo İşlem Süresi:** `0.73 ms`
+- **TOPSIS vs. WSM (SAW) Ortalama Spearman Korelasyonu ($\rho$):** `0.7867` *(iki farklı MCDA yöntemi arasında güçlü pozitif uyum; kalan ~%21 sıra ayrışması TOPSIS'in uç değerleri cezalandırma özelliğinden kaynaklanmaktadır)*
+- **Ortalama Senaryo İşlem Süresi:** `1.43 ms`
 
 **TÜBİTAK 2209-A / Erasmus+ Potansiyeli:**
 RentWise prototipi, açık belediye/OpenStreetMap toplu taşıma durak verileri ve öğrenci yurt yaşam memnuniyeti anketleriyle birleştirilerek **TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projeleri** kapsamında "Yapay Zekâ ve Çok Kriterli Karar Verme Destekli Akıllı Öğrenci Barınma Rehberi" başlığıyla kolayca büyütülebilir. Ayrıca Erasmus+ hareketliliğiyle gelen uluslararası öğrencilerin yabancı bir şehirde şeffaf ve güvenli barınma seçimi yapmasına yardımcı olan dijital gençlik/uyum aracına dönüştürülmeye son derece uygundur.

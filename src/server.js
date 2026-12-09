@@ -97,8 +97,8 @@ function validateNewListing(body) {
   if (title.length < 4 || title.length > 90) throw new Error('İlan başlığı 4-90 karakter olmalıdır.');
   if (!district) throw new Error('Semt/ilçe seçilmelidir.');
   if (!['ev', 'yurt', 'oda'].includes(type)) throw new Error('Tür ev, yurt veya oda olmalıdır.');
-  if (!Number.isFinite(lat) || lat < 40.7 || lat > 41.4) throw new Error('Geçersiz enlem değeri.');
-  if (!Number.isFinite(lon) || lon < 28.5 || lon > 29.5) throw new Error('Geçersiz boylam değeri.');
+  if (!Number.isFinite(lat) || lat < 35.8 || lat > 42.2) throw new Error('Geçersiz enlem değeri.');
+  if (!Number.isFinite(lon) || lon < 25.6 || lon > 45.0) throw new Error('Geçersiz boylam değeri.');
   if (!Number.isFinite(rent) || rent < 2000 || rent > 100000) throw new Error('Kira 2.000-100.000 TL aralığında olmalıdır.');
   if (!Number.isFinite(dues) || dues < 0 || dues > 20000) throw new Error('Aidat 0-20.000 TL aralığında olmalıdır.');
   if (!Number.isFinite(buildingAge) || buildingAge < 0 || buildingAge > 80) throw new Error('Bina yaşı 0-80 arasında olmalıdır.');

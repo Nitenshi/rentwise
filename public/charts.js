@@ -12,18 +12,174 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+let leafletMap = null;
+let leafletLayerGroup = null;
+
+/**
+ * Gerçek OpenStreetMap + Leaflet haritasını çizer; çevrimdışı durumda
+ * otomatik olarak Porsuk Çayı & Eskişehir mahalle etiketli SVG B Planına düşer.
+ */
+export function renderInteractiveMap(container, badgeEl, campus, results, hoverTarget, onSelectListing) {
+  if (!campus || !container) return;
+
+  if (typeof window.L === 'undefined') {
+    if (leafletMap) {
+      leafletMap.remove();
+      leafletMap = null;
+      leafletLayerGroup = null;
+    }
+    if (badgeEl) badgeEl.textContent = 'Çevrimdışı Şematik Harita (B Planı)';
+    renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing);
+    return;
+  }
+
+  const L = window.L;
+  if (!leafletMap) {
+    container.innerHTML = '';
+    leafletMap = L.map(container, { zoomControl: true }).setView([campus.lat, campus.lon], 13);
+
+    let tileErrors = 0;
+    const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap katkıcıları'
+    });
+
+    tileLayer.on('tileerror', () => {
+      tileErrors++;
+      if (tileErrors >= 4 && leafletMap) {
+        leafletMap.remove();
+        leafletMap = null;
+        leafletLayerGroup = null;
+        if (badgeEl) badgeEl.textContent = 'Çevrimdışı Şematik Harita (B Planı)';
+        renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing);
+      }
+    });
+
+    tileLayer.addTo(leafletMap);
+    leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+  }
+
+  if (badgeEl) badgeEl.textContent = 'Canlı OpenStreetMap Haritası';
+  leafletLayerGroup.clearLayers();
+
+  // Kampüs mesafe halkaları (2 km, 4 km, 7 km)
+  [2000, 4000, 7000].forEach((meters) => {
+    L.circle([campus.lat, campus.lon], {
+      radius: meters,
+      color: '#625f57',
+      weight: 1,
+      dashArray: '5 5',
+      fill: false
+    }).addTo(leafletLayerGroup);
+  });
+
+  // Kampüs pini
+  const campusIcon = L.divIcon({
+    className: '',
+    html: `<div class="rw-campus-pin">${escapeHtml(campus.name)}</div>`,
+    iconSize: [0, 0],
+    iconAnchor: [70, 14]
+  });
+  L.marker([campus.lat, campus.lon], { icon: campusIcon, zIndexOffset: 500 })
+    .addTo(leafletLayerGroup)
+    .bindPopup(`<strong>${escapeHtml(campus.name)}</strong><br/>${escapeHtml(campus.description || '')}`);
+
+  const bounds = [[campus.lat, campus.lon]];
+
+  results.forEach((item) => {
+    bounds.push([item.lat, item.lon]);
+    const color =
+      item.topsisScore >= 0.7 ? '#2d6a4f' : item.topsisScore >= 0.5 ? '#2b5b84' : '#b07d2b';
+    const size = item.rank <= 5 ? 26 : 18;
+    const label = item.rank <= 5 ? `#${item.rank}` : '';
+
+    const markerIcon = L.divIcon({
+      className: '',
+      html: `<div class="rw-pin" style="width:${size}px;height:${size}px;background:${color};">${label}</div>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2]
+    });
+
+    const marker = L.marker([item.lat, item.lon], {
+      icon: markerIcon,
+      zIndexOffset: item.rank <= 3 ? 300 : 100
+    }).addTo(leafletLayerGroup);
+
+    marker.on('mouseover', () => {
+      hoverTarget.innerHTML = `<strong>${item.rank}. Öneri — ${escapeHtml(item.title)}</strong> (${escapeHtml(item.district)}) · Toplam: <strong>${item.totalCost.toLocaleString('tr-TR')} TL</strong> · Kampüse: <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} dk) · Uyum: <strong>%${Math.round(item.topsisScore * 100)}</strong>`;
+    });
+
+    const popupHtml = `
+      <div>
+        <strong>${item.rank}. Öneri · ${escapeHtml(item.title)}</strong><br/>
+        <span>${escapeHtml(item.district)} · <strong>${item.totalCost.toLocaleString('tr-TR')} TL/ay</strong></span><br/>
+        <span>Kampüse ${item.distanceKm} km (~${item.travelMinutes} dk) · Uyum: <strong>%${Math.round(item.topsisScore * 100)}</strong></span><br/>
+        <button type="button" class="popup-detail-btn" data-listing-id="${escapeHtml(item.id)}">Matematiksel Detayı Gör</button>
+      </div>
+    `;
+    marker.bindPopup(popupHtml);
+    marker.on('popupopen', () => {
+      const btn = document.querySelector(`.popup-detail-btn[data-listing-id="${item.id}"]`);
+      if (btn) btn.addEventListener('click', () => onSelectListing(item));
+    });
+  });
+
+  setTimeout(() => {
+    if (!leafletMap) return;
+    leafletMap.invalidateSize();
+    if (bounds.length > 1) {
+      leafletMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+    } else {
+      leafletMap.setView([campus.lat, campus.lon], 13);
+    }
+  }, 80);
+}
+
 export function renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing) {
   if (!campus) return;
   const w = 560;
   const h = 400;
   const cx = w / 2;
   const cy = h / 2;
-  const maxKm = 15;
-  const pxPerKm = 12.2;
+  const maxKm = 9;
+  const pxPerKm = 20;
   const latScale = 111.32;
   const lonScale = 111.32 * Math.cos((campus.lat * Math.PI) / 180);
 
-  const rings = [3, 7, 12];
+  const toXY = (lat, lon) => {
+    const dxKm = Math.max(-maxKm, Math.min(maxKm, (lon - campus.lon) * lonScale));
+    const dyKm = Math.max(-maxKm, Math.min(maxKm, (lat - campus.lat) * latScale));
+    return { x: cx + dxKm * pxPerKm, y: cy - dyKm * pxPerKm };
+  };
+
+  // Eskişehir Porsuk Çayı yaklaşık hattı (çevrimdışı harita bağlamı)
+  const porsukPoints = [
+    [39.756, 30.445],
+    [39.766, 30.485],
+    [39.776, 30.515],
+    [39.779, 30.545],
+    [39.781, 30.575]
+  ]
+    .map(([la, lo]) => {
+      const p = toXY(la, lo);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  const landmarks = [
+    { name: 'Espark / Bağlar', lat: 39.7825, lon: 30.511 },
+    { name: 'Odunpazarı', lat: 39.7635, lon: 30.525 },
+    { name: 'Büyükdere', lat: 39.7555, lon: 30.485 },
+    { name: 'Batıkent', lat: 39.7875, lon: 30.465 },
+    { name: 'Muttalip', lat: 39.8215, lon: 30.535 }
+  ]
+    .map((lm) => {
+      const p = toXY(lm.lat, lm.lon);
+      return `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="10" font-style="italic" fill="#8c877c" text-anchor="middle">${lm.name}</text>`;
+    })
+    .join('');
+
+  const rings = [2, 4, 7];
   const ringMarkup = rings
     .map((km) => {
       const r = km * pxPerKm;
@@ -36,23 +192,17 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
 
   const pointsMarkup = results
     .map((item) => {
-      const dxKm = (item.lon - campus.lon) * lonScale;
-      const dyKm = (item.lat - campus.lat) * latScale;
-      const clampedX = Math.max(-maxKm, Math.min(maxKm, dxKm));
-      const clampedY = Math.max(-maxKm, Math.min(maxKm, dyKm));
-      const px = cx + clampedX * pxPerKm;
-      const py = cy - clampedY * pxPerKm;
-
+      const p = toXY(item.lat, item.lon);
       const color =
         item.topsisScore >= 0.7 ? '#2d6a4f' : item.topsisScore >= 0.5 ? '#2b5b84' : '#b07d2b';
       const radius = item.rank <= 3 ? 8 : 6;
 
       return `
         <g class="map-node" data-id="${escapeHtml(item.id)}" style="cursor:pointer;">
-          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${radius}" fill="${color}" stroke="#ffffff" stroke-width="2" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${radius}" fill="${color}" stroke="#ffffff" stroke-width="2" />
           ${
             item.rank <= 5
-              ? `<text x="${(px + 9).toFixed(1)}" y="${(py + 3).toFixed(1)}" font-size="10" font-weight="700" fill="#1b1b18">#${item.rank}</text>`
+              ? `<text x="${(p.x + 9).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" font-size="10" font-weight="700" fill="#1b1b18">#${item.rank}</text>`
               : ''
           }
         </g>
@@ -61,9 +211,9 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
     .join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;border:1px solid #e6e1d6;">
-      <line x1="${cx}" y1="10" x2="${cx}" y2="${h - 10}" stroke="#e6e1d6" />
-      <line x1="10" y1="${cy}" x2="${w - 10}" y2="${cy}" stroke="#e6e1d6" />
+    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;">
+      <polyline points="${porsukPoints}" fill="none" stroke="#9ecae1" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+      ${landmarks}
       ${ringMarkup}
       <g>
         <circle cx="${cx}" cy="${cy}" r="10" fill="#c85a32" stroke="#ffffff" stroke-width="2.5" />

@@ -1,6 +1,6 @@
 import {
-  renderCampusMapSvg,
   renderContributionsBarSvg,
+  renderInteractiveMap,
   renderRadarChartSvg,
   renderSensitivitySvg
 } from './charts.js';
@@ -27,18 +27,20 @@ const PRESET_SHORT_LABELS = {
 };
 
 const DISTRICT_COORDS = [
-  { name: 'Esenler (Davutpaşa)', lat: 41.0285, lon: 28.887 },
-  { name: 'Güngören (Merter)', lat: 41.0155, lon: 28.878 },
-  { name: 'Bahçelievler', lat: 41.0025, lon: 28.861 },
-  { name: 'Bakırköy', lat: 40.991, lon: 28.874 },
-  { name: 'Zeytinburnu', lat: 41.011, lon: 28.916 },
-  { name: 'Fatih (Beyazıt/Çapa)', lat: 41.013, lon: 28.942 },
-  { name: 'Beşiktaş', lat: 41.049, lon: 29.002 },
-  { name: 'Şişli (Mecidiyeköy)', lat: 41.064, lon: 28.994 },
-  { name: 'Kağıthane', lat: 41.088, lon: 28.985 },
-  { name: 'Sarıyer (Maslak)', lat: 41.111, lon: 29.025 },
-  { name: 'Kadıköy', lat: 40.992, lon: 29.031 },
-  { name: 'Üsküdar', lat: 41.026, lon: 29.035 }
+  { name: 'Büyükdere (ESOGÜ Meşelik)', lat: 39.7565, lon: 30.4870 },
+  { name: 'Göztepe', lat: 39.7588, lon: 30.4935 },
+  { name: 'Vişnelik', lat: 39.7642, lon: 30.5025 },
+  { name: 'Eskibağlar (Espark)', lat: 39.7825, lon: 30.5112 },
+  { name: 'Yenibağlar (Anadolu Üni)', lat: 39.7875, lon: 30.5045 },
+  { name: 'Batıkent', lat: 39.7865, lon: 30.4615 },
+  { name: 'Çamlıca', lat: 39.7765, lon: 30.4712 },
+  { name: 'Şirintepe', lat: 39.8025, lon: 30.4845 },
+  { name: 'Kırmızıtoprak', lat: 39.7695, lon: 30.5085 },
+  { name: 'Hoşnudiye (Adalar)', lat: 39.7785, lon: 30.5175 },
+  { name: 'Odunpazarı (Bademlik)', lat: 39.7648, lon: 30.5238 },
+  { name: 'Deliklitaş (Çarşı)', lat: 39.7722, lon: 30.5262 },
+  { name: 'Gökmeydan', lat: 39.7685, lon: 30.5425 },
+  { name: 'Muttalip (ESTÜ İki Eylül)', lat: 39.8215, lon: 30.5380 }
 ];
 
 const appState = {
@@ -47,14 +49,14 @@ const appState = {
   presets: [],
   activeTab: 'decision',
   activeSubtab: 'ahp',
-  activeCampusId: 'ytu-davutpasa',
+  activeCampusId: 'esogu-meselik',
   activePresetId: 'dengeli',
   weightMode: 'ahp', // 'ahp' | 'sliders'
   ahpUpper: [],
   sliderWeights: { cost: 25, distance: 25, transit: 17, comfort: 15, neighborhood: 9, buildingAge: 9 },
   filters: {
-    maxBudget: 22000,
-    maxDistanceKm: 15,
+    maxBudget: 18000,
+    maxDistanceKm: 10,
     maxBuildingAge: 30,
     types: ['ev', 'yurt', 'oda']
   },
@@ -314,6 +316,13 @@ function initControlListeners() {
   document.getElementById('inconsistentNoticeBtn').addEventListener('click', async () => {
     await switchTab('analysis');
     await switchAnalysisSubtab('ahp');
+  });
+
+  document.getElementById('loadInconsistentDemoBtn').addEventListener('click', async () => {
+    appState.ahpUpper = [9, 1, 1, 1, 1, 9, 1, 1, 1, 9, 1, 1, 9, 1, 9];
+    appState.weightMode = 'ahp';
+    renderAhpPairs();
+    await runEvaluate();
   });
 
   document.getElementById('repairAhpBtn').addEventListener('click', async () => {
@@ -801,8 +810,9 @@ function renderMapAndCompare() {
   if (!appState.lastEvaluation) return;
   const { campus, results } = appState.lastEvaluation;
 
-  renderCampusMapSvg(
-    document.getElementById('svgMapContainer'),
+  renderInteractiveMap(
+    document.getElementById('interactiveMap'),
+    document.getElementById('mapModeBadge'),
     campus,
     results,
     document.getElementById('mapHoverCard'),
