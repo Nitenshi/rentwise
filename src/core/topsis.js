@@ -221,6 +221,40 @@ export function spearmanCorrelation(orderedIdsA, orderedIdsB) {
   return Number(rho.toFixed(4));
 }
 
+function buildNaturalHighlight(key, item) {
+  if (key === 'cost') {
+    return `aylık ${item.totalCost.toLocaleString('tr-TR')} TL ile bütçene çok uygun`;
+  }
+  if (key === 'distance') {
+    return `kampüse yalnızca ${item.distanceKm} km (~${item.travelMinutes} dk) mesafede`;
+  }
+  if (key === 'transit') {
+    return `toplu taşıma erişimi güçlü (${item.transitScore}/10)`;
+  }
+  if (key === 'comfort') {
+    return `yaşam konforu yüksek (${item.comfortScore}/10)`;
+  }
+  if (key === 'neighborhood') {
+    return `çevre ve sosyal olanakları zengin (${item.neighborhoodScore}/10)`;
+  }
+  return `${item.buildingAge} yıllık genç bir binada`;
+}
+
+function buildNaturalTradeoff(weakest, item) {
+  if (weakest.ratio >= 0.7) {
+    return 'Tüm temel kriterlerde dengeli bir seçenek sunuyor.';
+  }
+  const map = {
+    cost: `Tek dikkat edilecek nokta aylık maliyetin (${item.totalCost.toLocaleString('tr-TR')} TL) biraz yüksek olması.`,
+    distance: `Kampüse mesafesi (${item.distanceKm} km) daha yakın seçeneklere göre biraz daha uzak.`,
+    transit: `Toplu taşıma bağlantısı (${item.transitScore}/10) merkezi alternatiflere göre daha sınırlı.`,
+    comfort: `Konfor puanı (${item.comfortScore}/10) daha sade seviyede.`,
+    neighborhood: `Çevre olanakları (${item.neighborhoodScore}/10) biraz daha sakin.`,
+    buildingAge: `Bina yaşı (${item.buildingAge} yıl) yeni yapılara göre biraz daha yüksek.`
+  };
+  return map[weakest.key] || '';
+}
+
 function buildExplanation(item, weights) {
   const rankedCriteria = CRITERIA.map((c) => {
     const maxPossible = weights[c.key] * 100;
@@ -236,14 +270,24 @@ function buildExplanation(item, weights) {
   const byContribution = [...rankedCriteria].sort((a, b) => b.contribution - a.contribution);
   const weakest = [...rankedCriteria].sort((a, b) => a.ratio - b.ratio)[0];
 
-  const topTwo = byContribution.slice(0, 2).map((c) => c.label);
-  const summary =
-    `${topTwo.join(' ve ')} kriterlerindeki yüksek uyumu sayesinde #${item.rank} sırada; ` +
-    `en sınırlayıcı yönü ${weakest.label.toLowerCase()} (${Math.round(weakest.ratio * 100)}% ideal uyum).`;
+  const topTwoCriteria = byContribution.slice(0, 2);
+  const topTwo = topTwoCriteria.map((c) => c.label);
+  const highlights = topTwoCriteria.map((c) => buildNaturalHighlight(c.key, item));
+  const tradeoff = buildNaturalTradeoff(weakest, item);
+
+  const summary = `Öne çıkanlar: ${highlights.join(' ve ')}. ${tradeoff}`;
 
   return {
     strongest: topTwo,
     weakest: weakest.label,
+    highlights,
+    tradeoff,
+    topContributions: topTwoCriteria.map((c) => ({
+      key: c.key,
+      label: c.label,
+      contribution: c.contribution,
+      matchPercent: Math.round(c.ratio * 100)
+    })),
     summary
   };
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T09:58:08.501Z",
+  "generatedAt": "2026-12-09T10:33:50.666Z",
   "summary": {
     "totalScenarios": 20,
     "passedScenarios": 20,
@@ -7,7 +7,7 @@
     "ahpConsistencyAccuracyPercent": 100,
     "hardConstraintViolations": 0,
     "avgSpearmanRho": 0.7888,
-    "avgDurationMs": 0.73
+    "avgDurationMs": 1.32
   },
   "scenarios": [
     {
@@ -20,7 +20,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7455,
       "topResultTitle": "Esenler Çiftehavuzlar Özel Öğrenci Yurdu (2 Kişilik) (0.8401)",
-      "durationMs": 4.61,
+      "durationMs": 16.57,
       "passed": true,
       "details": "21 aday, Top1=RW-03, ρ=0.7455"
     },
@@ -34,7 +34,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7667,
       "topResultTitle": "Davutpaşa Cadde Üzeri Ekonomik Paylaşımlı Oda (0.8074)",
-      "durationMs": 0.71,
+      "durationMs": 0.78,
       "passed": true,
       "details": "9 aday, Top1=RW-02, ρ=0.7667"
     },
@@ -48,7 +48,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7381,
       "topResultTitle": "Güngören Kale Center Çevresi Yeni Residence 1+1 (0.8718)",
-      "durationMs": 1.02,
+      "durationMs": 0.8,
       "passed": true,
       "details": "8 aday, Top1=RW-06, ρ=0.7381"
     },
@@ -62,7 +62,7 @@
       "repairedCr": null,
       "spearmanRho": 0.6909,
       "topResultTitle": "Esenler Çiftehavuzlar Özel Öğrenci Yurdu (2 Kişilik) (0.8688)",
-      "durationMs": 0.51,
+      "durationMs": 0.55,
       "passed": true,
       "details": "11 aday, Top1=RW-03, ρ=0.6909"
     },
@@ -76,7 +76,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8407,
       "topResultTitle": "Kağıthane Sanayi Mahallesi Paylaşımlı Oda (0.6886)",
-      "durationMs": 0.53,
+      "durationMs": 0.84,
       "passed": true,
       "details": "17 aday, Top1=RW-29, ρ=0.8407"
     },
@@ -90,7 +90,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8,
       "topResultTitle": "Şişli Bomonti Yeni Nesil Öğrenci Rezidansı (0.8643)",
-      "durationMs": 0.44,
+      "durationMs": 0.56,
       "passed": true,
       "details": "15 aday, Top1=RW-26, ρ=0.8"
     },
@@ -104,7 +104,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7857,
       "topResultTitle": "Beşiktaş Ihlamurdere Özel Öğrenci Yurdu (0.7344)",
-      "durationMs": 0.41,
+      "durationMs": 0.72,
       "passed": true,
       "details": "8 aday, Top1=RW-22, ρ=0.7857"
     },
@@ -118,7 +118,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8061,
       "topResultTitle": "Beşiktaş Ihlamurdere Özel Öğrenci Yurdu (0.8151)",
-      "durationMs": 1.08,
+      "durationMs": 0.43,
       "passed": true,
       "details": "10 aday, Top1=RW-22, ρ=0.8061"
     },
@@ -132,7 +132,7 @@
       "repairedCr": null,
       "spearmanRho": 0.6364,
       "topResultTitle": "Sarıyer Reşitpaşa İTÜ Yakını Öğrenci Yurdu (0.7864)",
-      "durationMs": 0.38,
+      "durationMs": 0.52,
       "passed": true,
       "details": "12 aday, Top1=RW-33, ρ=0.6364"
     },
@@ -146,7 +146,7 @@
       "repairedCr": null,
       "spearmanRho": 0.9,
       "topResultTitle": "Kağıthane Sanayi Mahallesi Paylaşımlı Oda (0.7876)",
-      "durationMs": 0.38,
+      "durationMs": 0.31,
       "passed": true,
       "details": "5 aday, Top1=RW-29, ρ=0.9"
     },
@@ -160,7 +160,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8286,
       "topResultTitle": "Sarıyer Maslak İTÜ Karşısı Stüdyo 1+1 (0.6992)",
-      "durationMs": 0.36,
+      "durationMs": 0.31,
       "passed": true,
       "details": "6 aday, Top1=RW-31, ρ=0.8286"
     },
@@ -174,7 +174,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8667,
       "topResultTitle": "Sarıyer Reşitpaşa İTÜ Yakını Öğrenci Yurdu (0.7687)",
-      "durationMs": 0.42,
+      "durationMs": 0.47,
       "passed": true,
       "details": "10 aday, Top1=RW-33, ρ=0.8667"
     },
@@ -188,7 +188,7 @@
       "repairedCr": null,
       "spearmanRho": 0.6632,
       "topResultTitle": "Fatih Vezneciler Metro Yakını Paylaşımlı Oda (0.7326)",
-      "durationMs": 0.83,
+      "durationMs": 0.95,
       "passed": true,
       "details": "20 aday, Top1=RW-18, ρ=0.6632"
     },
@@ -202,7 +202,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8392,
       "topResultTitle": "Fatih Vezneciler Metro Yakını Paylaşımlı Oda (0.7329)",
-      "durationMs": 0.39,
+      "durationMs": 0.53,
       "passed": true,
       "details": "12 aday, Top1=RW-18, ρ=0.8392"
     },
@@ -216,7 +216,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8586,
       "topResultTitle": "Şişli Bomonti Yeni Nesil Öğrenci Rezidansı (0.7814)",
-      "durationMs": 0.55,
+      "durationMs": 0.67,
       "passed": true,
       "details": "20 aday, Top1=RW-26, ρ=0.8586"
     },
@@ -230,7 +230,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8545,
       "topResultTitle": "Esenler Çiftehavuzlar Özel Öğrenci Yurdu (2 Kişilik) (0.8608)",
-      "durationMs": 0.24,
+      "durationMs": 0.44,
       "passed": true,
       "details": "10 aday, Top1=RW-03, ρ=0.8545"
     },
@@ -244,7 +244,7 @@
       "repairedCr": 0.0124,
       "spearmanRho": null,
       "topResultTitle": "Onarım: CR=0.0124",
-      "durationMs": 1.15,
+      "durationMs": 0.63,
       "passed": true,
       "details": "İlk CR=0.8582 (>=0.10 yakalandı) -> Onarım CR=0.0124"
     },
@@ -258,7 +258,7 @@
       "repairedCr": 0.0073,
       "spearmanRho": null,
       "topResultTitle": "Onarım: CR=0.0073",
-      "durationMs": 0.43,
+      "durationMs": 0.26,
       "passed": true,
       "details": "İlk CR=0.6543 (>=0.10 yakalandı) -> Onarım CR=0.0073"
     },
@@ -272,7 +272,7 @@
       "repairedCr": null,
       "spearmanRho": null,
       "topResultTitle": "—",
-      "durationMs": 0.09,
+      "durationMs": 0.05,
       "passed": true,
       "details": "0 sonuç (beklenen: 0, güvenli boş durum)"
     },

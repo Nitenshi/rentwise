@@ -19,6 +19,13 @@ const SAATY_OPTIONS = [
   { value: 0.111111, label: '1/9 (Sağdaki mutlak üstün)' }
 ];
 
+const PRESET_SHORT_LABELS = {
+  dengeli: 'Dengeli Seçim',
+  'butce-odakli': 'En Ekonomik',
+  'ulasim-yakinlik': 'Kampüse En Yakın',
+  'konfor-guvenlik': 'Yeni & Konforlu'
+};
+
 const DISTRICT_COORDS = [
   { name: 'Esenler (Davutpaşa)', lat: 41.0285, lon: 28.887 },
   { name: 'Güngören (Merter)', lat: 41.0155, lon: 28.878 },
@@ -38,6 +45,8 @@ const appState = {
   criteria: [],
   campuses: [],
   presets: [],
+  activeTab: 'decision',
+  activeSubtab: 'ahp',
   activeCampusId: 'ytu-davutpasa',
   activePresetId: 'dengeli',
   weightMode: 'ahp', // 'ahp' | 'sliders'
@@ -54,6 +63,14 @@ const appState = {
   lastValidation: null
 };
 
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
 async function apiJson(url, options = {}) {
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
@@ -64,27 +81,56 @@ async function apiJson(url, options = {}) {
   return data;
 }
 
-function initTabs() {
-  const buttons = document.querySelectorAll('.tab-btn');
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const target = btn.dataset.tab;
-      buttons.forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.tab-panel').forEach((p) => {
-        p.classList.toggle('active', p.id === `tab-${target}`);
-      });
+async function switchTab(targetTab) {
+  appState.activeTab = targetTab;
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === targetTab);
+  });
+  document.getElementById('openAnalysisBtn').classList.toggle('active', targetTab === 'analysis');
+  document.querySelectorAll('.tab-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === `tab-${targetTab}`);
+  });
 
-      if (target === 'map') renderMapAndRadar();
-      if (target === 'sensitivity') await loadSensitivity();
-      if (target === 'validation' && !appState.lastValidation) await loadValidationReport();
-    });
+  if (targetTab === 'map') renderMapAndCompare();
+  if (targetTab === 'analysis') {
+    if (appState.activeSubtab === 'sensitivity') await loadSensitivity();
+    if (appState.activeSubtab === 'validation' && !appState.lastValidation) await loadValidationReport();
+  }
+}
+
+async function switchAnalysisSubtab(subtab) {
+  appState.activeSubtab = subtab;
+  document.querySelectorAll('.subtab-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.subtab === subtab);
+  });
+  document.querySelectorAll('.subtab-panel').forEach((p) => {
+    p.classList.toggle('active', p.id === `subtab-${subtab}`);
+  });
+
+  if (subtab === 'sensitivity') await loadSensitivity();
+  if (subtab === 'validation' && !appState.lastValidation) await loadValidationReport();
+}
+
+function initNavigation() {
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('openAnalysisBtn').addEventListener('click', () => switchTab('analysis'));
+  document.getElementById('backToUserViewBtn').addEventListener('click', () => switchTab('decision'));
+  document.getElementById('brandHomeLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    switchTab('decision');
+  });
+
+  document.querySelectorAll('.subtab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchAnalysisSubtab(btn.dataset.subtab));
   });
 }
 
 function populateStaticSelectors() {
   const campusSelect = document.getElementById('campusSelect');
   campusSelect.innerHTML = appState.campuses
-    .map((c) => `<option value="${c.id}">${c.name} (${c.district})</option>`)
+    .map((c) => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.district)})</option>`)
     .join('');
   campusSelect.value = appState.activeCampusId;
   updateCampusDescription();
@@ -97,46 +143,56 @@ function populateStaticSelectors() {
 
   const presetBox = document.getElementById('presetButtons');
   presetBox.innerHTML = appState.presets
-    .map(
-      (p) => `
-      <button type="button" class="preset-btn ${p.id === appState.activePresetId ? 'active' : ''}" data-preset="${p.id}">
-        <strong>${p.name}</strong>
-        <span>${p.subtitle}</span>
-      </button>
-    `
-    )
+    .map((p) => {
+      const label = PRESET_SHORT_LABELS[p.id] || p.name;
+      return `<button type="button" class="pill-btn ${p.id === appState.activePresetId ? 'active' : ''}" data-preset="${p.id}" title="${escapeHtml(p.subtitle)}">${escapeHtml(label)}</button>`;
+    })
     .join('');
 
-  presetBox.querySelectorAll('.preset-btn').forEach((btn) => {
+  presetBox.querySelectorAll('.pill-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const preset = appState.presets.find((p) => p.id === btn.dataset.preset);
-      if (!preset) return;
-      appState.activePresetId = preset.id;
-      appState.ahpUpper = [...preset.ahpUpper];
-      appState.weightMode = 'ahp';
-      syncWeightModeUI();
-      renderAhpPairs();
-      presetBox.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      await runEvaluate();
+      await applyPreset(btn.dataset.preset);
     });
   });
 
-  // Duyarlılık kriter seçimi
   const sensSelect = document.getElementById('sensitivityCriterionSelect');
   sensSelect.innerHTML = appState.criteria
-    .map((c) => `<option value="${c.key}">${c.label}</option>`)
+    .map((c) => `<option value="${c.key}">${escapeHtml(c.label)}</option>`)
     .join('');
   sensSelect.addEventListener('change', loadSensitivity);
 
-  // Yeni ilan semt seçimi
   const distSelect = document.getElementById('districtPresetSelect');
-  distSelect.innerHTML = DISTRICT_COORDS.map(
-    (d, i) => `<option value="${i}">${d.name}</option>`
-  ).join('');
+  distSelect.innerHTML = DISTRICT_COORDS.map((d, i) => `<option value="${i}">${escapeHtml(d.name)}</option>`).join('');
   distSelect.addEventListener('change', () => {
     const d = DISTRICT_COORDS[Number(distSelect.value)];
     document.getElementById('newLatInput').value = d.lat;
     document.getElementById('newLonInput').value = d.lon;
+  });
+}
+
+async function applyPreset(presetId) {
+  const preset = appState.presets.find((p) => p.id === presetId);
+  if (!preset) return;
+  appState.activePresetId = preset.id;
+  appState.ahpUpper = [...preset.ahpUpper];
+  appState.weightMode = 'ahp';
+  renderAhpPairs();
+  document.querySelectorAll('#presetButtons .pill-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.preset === presetId);
+  });
+  await runEvaluate();
+  syncSlidersFromWeights(appState.lastEvaluation?.weights);
+}
+
+function syncSlidersFromWeights(weights) {
+  if (!weights) return;
+  appState.criteria.forEach((c) => {
+    const pct = Math.max(1, Math.round((weights[c.key] || 0) * 100));
+    appState.sliderWeights[c.key] = pct;
+    const input = document.getElementById(`slider-${c.key}`);
+    const valEl = document.getElementById(`slider-val-${c.key}`);
+    if (input) input.value = pct;
+    if (valEl) valEl.textContent = `%${pct}`;
   });
 }
 
@@ -151,9 +207,9 @@ function renderWeightSliders() {
     .map(
       (c) => `
       <div class="slider-row">
-        <div class="filter-head">
-          <label for="slider-${c.key}">${c.label}</label>
-          <strong id="slider-val-${c.key}">${appState.sliderWeights[c.key]}</strong>
+        <div class="field-row-head">
+          <label for="slider-${c.key}">${escapeHtml(c.shortLabel)}</label>
+          <strong id="slider-val-${c.key}">%${appState.sliderWeights[c.key]}</strong>
         </div>
         <input id="slider-${c.key}" type="range" min="1" max="50" value="${appState.sliderWeights[c.key]}" data-key="${c.key}" />
       </div>
@@ -165,7 +221,9 @@ function renderWeightSliders() {
     input.addEventListener('input', async (e) => {
       const k = e.target.dataset.key;
       appState.sliderWeights[k] = Number(e.target.value);
-      document.getElementById(`slider-val-${k}`).textContent = e.target.value;
+      appState.weightMode = 'sliders';
+      document.getElementById(`slider-val-${k}`).textContent = `%${e.target.value}`;
+      document.querySelectorAll('#presetButtons .pill-btn').forEach((b) => b.classList.remove('active'));
       await runEvaluate();
     });
   });
@@ -189,11 +247,11 @@ function renderAhpPairs() {
 
       rows.push(`
         <div class="ahp-pair-row">
-          <span><strong>${appState.criteria[i].shortLabel}</strong> vs <strong>${appState.criteria[j].shortLabel}</strong></span>
+          <span><strong>${escapeHtml(appState.criteria[i].shortLabel)}</strong> vs <strong>${escapeHtml(appState.criteria[j].shortLabel)}</strong></span>
           <select data-pair="${pairIdx}">
             ${SAATY_OPTIONS.map(
               (o) =>
-                `<option value="${o.value}" ${o.value === closest.value ? 'selected' : ''}>${o.label}</option>`
+                `<option value="${o.value}" ${o.value === closest.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
             ).join('')}
           </select>
         </div>
@@ -206,30 +264,56 @@ function renderAhpPairs() {
     sel.addEventListener('change', async (e) => {
       const pIdx = Number(e.target.dataset.pair);
       appState.ahpUpper[pIdx] = Number(e.target.value);
+      appState.weightMode = 'ahp';
       await runEvaluate();
     });
   });
 }
 
-function syncWeightModeUI() {
-  const isAhp = appState.weightMode === 'ahp';
-  document.getElementById('modeAhpBtn').classList.toggle('active', isAhp);
-  document.getElementById('modeSlidersBtn').classList.toggle('active', !isAhp);
-  document.getElementById('ahpBox').classList.toggle('hidden', !isAhp);
-  document.getElementById('slidersBox').classList.toggle('hidden', isAhp);
+function syncTypeCheckboxes(types) {
+  const activeSet = new Set(types);
+  document.querySelectorAll('input[name="listingType"]').forEach((cb) => {
+    cb.checked = activeSet.has(cb.value);
+  });
+}
+
+function syncTypePills(types) {
+  let activeKey = 'custom';
+  if (types.length === 3) activeKey = 'all';
+  else if (types.length === 1) activeKey = types[0];
+  document.querySelectorAll('#typePills .pill-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.type === activeKey);
+  });
 }
 
 function initControlListeners() {
-  document.getElementById('modeAhpBtn').addEventListener('click', async () => {
-    appState.weightMode = 'ahp';
-    syncWeightModeUI();
-    await runEvaluate();
+  // Tür tek tık hapları
+  document.querySelectorAll('#typePills .pill-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const type = btn.dataset.type;
+      appState.filters.types = type === 'all' ? ['ev', 'yurt', 'oda'] : [type];
+      syncTypePills(appState.filters.types);
+      syncTypeCheckboxes(appState.filters.types);
+      await runEvaluate();
+    });
   });
 
-  document.getElementById('modeSlidersBtn').addEventListener('click', async () => {
-    appState.weightMode = 'sliders';
-    syncWeightModeUI();
-    await runEvaluate();
+  // İnce ayar çekmecesi aç/kapat
+  const drawer = document.getElementById('fineTuneDrawer');
+  const toggleBtn = document.getElementById('toggleFineTuneBtn');
+  toggleBtn.addEventListener('click', () => {
+    const willOpen = drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !willOpen);
+    toggleBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  document.getElementById('resetToPresetBtn').addEventListener('click', async () => {
+    await applyPreset(appState.activePresetId || 'dengeli');
+  });
+
+  document.getElementById('inconsistentNoticeBtn').addEventListener('click', async () => {
+    await switchTab('analysis');
+    await switchAnalysisSubtab('ahp');
   });
 
   document.getElementById('repairAhpBtn').addEventListener('click', async () => {
@@ -238,6 +322,7 @@ function initControlListeners() {
       body: JSON.stringify({ ahpUpper: appState.ahpUpper })
     });
     appState.ahpUpper = res.upperPairs;
+    appState.weightMode = 'ahp';
     renderAhpPairs();
     await runEvaluate();
   });
@@ -270,13 +355,30 @@ function initControlListeners() {
         (el) => el.value
       );
       appState.filters.types = checked.length > 0 ? checked : ['ev', 'yurt', 'oda'];
+      syncTypeCheckboxes(appState.filters.types);
+      syncTypePills(appState.filters.types);
       await runEvaluate();
     });
   });
 
+  // Yapışkan karşılaştırma çubuğu
+  document.getElementById('clearCompareBtn').addEventListener('click', () => {
+    appState.selectedCompareIds = [];
+    updateCompareBar();
+    renderEvaluation(appState.lastEvaluation);
+  });
+  document.getElementById('goCompareBtn').addEventListener('click', () => switchTab('map'));
+
   // Modal kapatma
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+
+  // Dışarı tıklayınca açık tooltip'leri kapat
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.match-row')) {
+      document.querySelectorAll('.math-tooltip').forEach((t) => t.classList.add('hidden'));
+    }
+  });
 
   // Yeni ilan formu
   document.getElementById('addListingForm').addEventListener('submit', async (e) => {
@@ -309,17 +411,23 @@ function initControlListeners() {
           features
         })
       });
-      msgEl.style.color = '#059669';
-      msgEl.textContent = `${created.listing.id} ("${created.listing.title}") havuza eklendi!`;
-      await runEvaluate();
+      msgEl.textContent = '';
       e.target.querySelector('input[name="title"]').value = '';
+      await runEvaluate();
+      const addedRank = appState.lastEvaluation?.results.find((r) => r.id === created.listing.id)?.rank;
+      const flash = document.getElementById('liveFlashBanner');
+      flash.textContent = addedRank
+        ? `"${created.listing.title}" (${created.listing.id}) eklendi ve mevcut filtrelerinde ${addedRank}. sıraya yerleşti.`
+        : `"${created.listing.title}" (${created.listing.id}) eklendi; görmek için bütçe/mesafe filtreni genişletebilirsin.`;
+      flash.classList.remove('hidden');
+      await switchTab('decision');
     } catch (err) {
-      msgEl.style.color = '#dc2626';
+      msgEl.style.color = '#b42318';
       msgEl.textContent = err.message;
     }
   });
 
-  // Doğrulama butonları
+  // Doğrulama sekmesi butonları
   document.getElementById('refreshValidationBtn').addEventListener('click', loadValidationReport);
   document.getElementById('downloadJsonBtn').addEventListener('click', () => {
     if (!appState.lastValidation) return;
@@ -376,15 +484,159 @@ async function runEvaluate() {
 
   appState.lastEvaluation = data;
   renderEvaluation(data);
+  renderAnalysisPanelData(data);
 
-  if (document.getElementById('tab-map').classList.contains('active')) {
-    renderMapAndRadar();
+  if (appState.activeTab === 'map') {
+    renderMapAndCompare();
   }
 }
 
+function updateCompareBar() {
+  const bar = document.getElementById('compareBar');
+  const ids = appState.selectedCompareIds;
+  if (ids.length === 0) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  document.getElementById('compareBarCount').textContent = `${ids.length}/3 seçenek seçildi`;
+  const results = appState.lastEvaluation?.results || [];
+  const names = ids
+    .map((id) => results.find((r) => r.id === id)?.title || id)
+    .join(' · ');
+  document.getElementById('compareBarNames').textContent = names;
+}
+
 function renderEvaluation(data) {
-  // AHP durum kartı
-  const headerChip = document.getElementById('headerCrChip');
+  if (!data) return;
+
+  // Sade sonuç özeti satırı
+  const summaryEl = document.getElementById('resultsSummaryText');
+  summaryEl.innerHTML =
+    data.matchedCount > 0
+      ? `<strong>${escapeHtml(data.campus.name)}</strong> çevresinde kriterlerine uyan <strong>${data.matchedCount} seçenek</strong> listelendi.`
+      : `<strong>${escapeHtml(data.campus.name)}</strong> çevresinde bu filtrelere uyan seçenek bulunamadı.`;
+
+  const modeTag = document.getElementById('activeModeTag');
+  modeTag.textContent =
+    appState.weightMode === 'ahp'
+      ? `Öncelik: ${PRESET_SHORT_LABELS[appState.activePresetId] || 'Özel AHP'}`
+      : 'Öncelik: Özel İnce Ayar';
+
+  const warnBtn = document.getElementById('inconsistentNoticeBtn');
+  warnBtn.classList.toggle('hidden', !(data.ahp && !data.ahp.isConsistent));
+
+  // Sonuç kartları
+  const listEl = document.getElementById('resultsList');
+  if (data.results.length === 0) {
+    listEl.innerHTML = `
+      <div class="card">
+        <h3>Kriterlerine uyan ilan bulunamadı</h3>
+        <p class="muted-note">Yukarıdan bütçe sınırını artırabilir veya "Öncelikleri & Filtreleri İnce Ayarla" bölümünden mesafe / bina yaşı limitini genişletebilirsin.</p>
+      </div>
+    `;
+    updateCompareBar();
+    return;
+  }
+
+  const typeLabel = { ev: 'Ev / Daire', yurt: 'Öğrenci Yurdu', oda: 'Paylaşımlı Oda' };
+
+  listEl.innerHTML = data.results
+    .map((item) => {
+      const isSelected = appState.selectedCompareIds.includes(item.id);
+      const matchPct = Math.round(item.topsisScore * 100);
+      const topContribText = (item.explanation.topContributions || [])
+        .map((c) => `${c.label}: %${c.matchPercent} ideal uyum`)
+        .join(' · ');
+
+      return `
+      <article class="listing-card ${item.rank <= 3 ? 'featured' : ''}">
+        <div>
+          <div class="listing-top">
+            <div>
+              <span class="order-badge ${item.rank <= 3 ? 'top' : ''}">${item.rank}. Öneri</span>
+              <h3 class="listing-title">${escapeHtml(item.title)}</h3>
+              <div class="listing-meta">${escapeHtml(item.district)} · ${typeLabel[item.type] || item.type} · ${item.areaSqm} m²</div>
+            </div>
+            <div class="price-match-col">
+              <div class="price-main">${item.totalCost.toLocaleString('tr-TR')} TL<span class="price-sub">aidat dahil / ay</span></div>
+              <div class="match-row">
+                <span class="match-badge">%${matchPct} Uyumlu</span>
+                <button type="button" class="tooltip-trigger" aria-label="Puanlama detayını gör">?</button>
+                <div class="math-tooltip hidden">
+                  <p><strong>Matematiksel Arka Plan</strong></p>
+                  <p>TOPSIS yakınlık katsayısı: <strong>C* = ${item.topsisScore.toFixed(3)}</strong> (WSM karşılaştırma sırası: #${item.wsmRank}).</p>
+                  ${topContribText ? `<p>${escapeHtml(topContribText)}</p>` : ''}
+                  <button type="button" class="tooltip-link" data-id="${escapeHtml(item.id)}">Detaylı matematiksel tabloyu gör</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="life-facts mt-8">
+            <span>Kampüse <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} dk)</span>
+            <span>Ulaşım <strong>${item.transitScore}/10</strong></span>
+            <span><strong>${item.buildingAge}</strong> yıllık bina</span>
+          </div>
+
+          <div class="verbal-reason mt-8">
+            ${escapeHtml(item.explanation.summary)}
+          </div>
+        </div>
+
+        <div class="listing-footer">
+          <div class="feature-tags">
+            ${item.features.slice(0, 3).map((f) => `<span class="tag">${escapeHtml(f)}</span>`).join('')}
+          </div>
+          <button type="button" class="compare-toggle ${isSelected ? 'selected' : ''}" data-id="${escapeHtml(item.id)}">
+            ${isSelected ? 'Seçildi ✓' : 'Kıyasla'}
+          </button>
+        </div>
+      </article>
+    `;
+    })
+    .join('');
+
+  // Tooltip aç/kapa
+  listEl.querySelectorAll('.tooltip-trigger').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tip = btn.parentElement.querySelector('.math-tooltip');
+      const isHidden = tip.classList.contains('hidden');
+      document.querySelectorAll('.math-tooltip').forEach((t) => t.classList.add('hidden'));
+      tip.classList.toggle('hidden', !isHidden);
+    });
+  });
+
+  // Tooltip içindeki "Detaylı matematiksel tabloyu gör"
+  listEl.querySelectorAll('.tooltip-link').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = data.results.find((r) => r.id === btn.dataset.id);
+      document.querySelectorAll('.math-tooltip').forEach((t) => t.classList.add('hidden'));
+      if (item) openDetailModal(item);
+    });
+  });
+
+  // Kıyasla seçimi
+  listEl.querySelectorAll('.compare-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      if (appState.selectedCompareIds.includes(id)) {
+        appState.selectedCompareIds = appState.selectedCompareIds.filter((x) => x !== id);
+      } else {
+        if (appState.selectedCompareIds.length >= 3) appState.selectedCompareIds.shift();
+        appState.selectedCompareIds.push(id);
+      }
+      updateCompareBar();
+      renderEvaluation(appState.lastEvaluation);
+    });
+  });
+
+  updateCompareBar();
+}
+
+function renderAnalysisPanelData(data) {
   const ahpCard = document.getElementById('ahpStatusCard');
   const repairBtn = document.getElementById('repairAhpBtn');
 
@@ -394,144 +646,54 @@ function renderEvaluation(data) {
     document.getElementById('ahpCr').textContent = data.ahp.cr;
 
     if (data.ahp.isConsistent) {
-      headerChip.textContent = `AHP Tutarlı · CR = ${data.ahp.cr}`;
-      headerChip.className = 'chip chip-ok';
       ahpCard.classList.remove('inconsistent');
       repairBtn.classList.add('hidden');
       document.getElementById('ahpStatusMsg').textContent =
-        'Tutarlılık oranı CR < 0.10 eşiğinin altında — ağırlıklar güvenle kullanılabilir.';
+        'Tutarlılık oranı CR < 0.10 eşiğinin altında — AHP ağırlıkları matematiksel olarak tutarlı.';
     } else {
       const p = data.ahp.mostInconsistentPair;
       const pairTxt = p
-        ? `En çelişkili ikili: ${appState.criteria[p.i].shortLabel} vs ${appState.criteria[p.j].shortLabel}.`
+        ? ` En çelişkili ikili: ${appState.criteria[p.i].shortLabel} vs ${appState.criteria[p.j].shortLabel}.`
         : '';
-      headerChip.textContent = `AHP Tutarsız · CR = ${data.ahp.cr}`;
-      headerChip.className = 'chip chip-warn';
       ahpCard.classList.add('inconsistent');
       repairBtn.classList.remove('hidden');
       document.getElementById('ahpStatusMsg').textContent =
-        `Dikkat: CR = ${data.ahp.cr} (>= 0.10). ${pairTxt} Tek tıkla tutarlı hale getirebilirsiniz.`;
+        `Dikkat: CR = ${data.ahp.cr} (>= 0.10).${pairTxt} Tek tıkla tutarlı hale getirebilirsiniz.`;
     }
   } else {
-    headerChip.textContent = 'Hızlı Ağırlık Modu';
-    headerChip.className = 'chip chip-info';
+    document.getElementById('ahpLambda').textContent = '—';
+    document.getElementById('ahpCi').textContent = '—';
+    document.getElementById('ahpCr').textContent = 'Özel Kaydırıcı Modu';
+    ahpCard.classList.remove('inconsistent');
+    repairBtn.classList.add('hidden');
+    document.getElementById('ahpStatusMsg').textContent =
+      'Şu anda Ev Bul ekranındaki ince ayar kaydırıcıları aktif. AHP matrisini değiştirdiğinizde tekrar AHP moduna geçilir.';
   }
 
-  // KPI kartları
-  document.getElementById('kpiMatched').textContent = `${data.matchedCount} ilan`;
-  document.getElementById('kpiTotalCatalog').textContent = `${data.totalCatalogCount} anonim ilan içinden`;
-
-  const top = data.summary.topListing;
-  document.getElementById('kpiTopScore').textContent = top ? `${(top.topsisScore * 100).toFixed(1)} / 100` : '—';
-  document.getElementById('kpiTopTitle').textContent = top ? `${top.title} (${top.district})` : 'Kısıtları genişletin';
-  document.getElementById('kpiAvgCostDist').textContent =
-    data.matchedCount > 0
-      ? `${data.summary.avgCost.toLocaleString('tr-TR')} TL · ${data.summary.avgDistance} km`
-      : '—';
-  document.getElementById('kpiSpearman').textContent =
-    data.matchedCount >= 2 ? data.spearmanRho.toFixed(3) : 'N/A';
-
-  // Aktif ağırlık rozetleri
   document.getElementById('activeWeightsBar').innerHTML = appState.criteria
-    .map(
-      (c) =>
-        `<span class="weight-pill">${c.shortLabel}: %${(data.weights[c.key] * 100).toFixed(1)}</span>`
-    )
-    .join('');
-
-  // Sonuç kartları
-  const listEl = document.getElementById('resultsList');
-  if (data.results.length === 0) {
-    listEl.innerHTML = `
-      <div class="panel">
-        <h3>Kriterlere uygun ilan bulunamadı</h3>
-        <p class="helper-text">Maksimum bütçe, mesafe veya bina yaşı kısıtlarını biraz gevşeterek aday havuzunu genişletebilirsiniz.</p>
-      </div>
-    `;
-    return;
-  }
-
-  const typeLabel = { ev: 'Ev / Daire', yurt: 'Öğrenci Yurdu', oda: 'Paylaşımlı Oda' };
-
-  listEl.innerHTML = data.results
-    .map((item) => {
-      const checked = appState.selectedCompareIds.includes(item.id) ? 'checked' : '';
+    .map((c) => {
+      const pct = Number((data.weights[c.key] * 100).toFixed(1));
       return `
-      <article class="listing-card ${item.rank <= 3 ? 'top-rank' : ''}">
-        <div class="listing-top">
-          <div class="rank-title-wrap">
-            <div class="rank-badge rank-${item.rank}">#${item.rank}</div>
-            <div>
-              <h3 class="listing-title">${item.title}</h3>
-              <div class="listing-meta">${item.id} · ${item.district} · ${typeLabel[item.type] || item.type} · ${item.areaSqm} m² · WSM Sırası: #${item.wsmRank}</div>
-            </div>
-          </div>
-          <div class="score-pill">
-            <strong>${(item.topsisScore * 100).toFixed(1)}</strong>
-            <span>TOPSIS C*=${item.topsisScore.toFixed(3)}</span>
-          </div>
+        <div class="weight-bar-row">
+          <span>${escapeHtml(c.shortLabel)}</span>
+          <div class="weight-track"><div class="weight-fill" style="width:${Math.min(100, pct * 1.6)}%"></div></div>
+          <strong>%${pct}</strong>
         </div>
-
-        <div class="listing-stats">
-          <div><span>Aylık Toplam</span><strong>${item.totalCost.toLocaleString('tr-TR')} TL</strong></div>
-          <div><span>Kampüse Mesafe</span><strong>${item.distanceKm} km (~${item.travelMinutes} dk)</strong></div>
-          <div><span>Ulaşım Puanı</span><strong>${item.transitScore} / 10</strong></div>
-          <div><span>Konfor / Çevre</span><strong>${item.comfortScore} / ${item.neighborhoodScore}</strong></div>
-          <div><span>Bina Yaşı</span><strong>${item.buildingAge} yıl</strong></div>
-        </div>
-
-        <div class="listing-explain">
-          <strong>Neden Bu Sırada?</strong> ${item.explanation.summary}
-        </div>
-
-        <div class="listing-footer">
-          <div class="feature-tags">
-            ${item.features.map((f) => `<span class="tag">${f}</span>`).join('')}
-          </div>
-          <div class="card-actions">
-            <label class="compare-label">
-              <input type="checkbox" class="compare-cb" data-id="${item.id}" ${checked} />
-              Karşılaştır
-            </label>
-            <button type="button" class="btn btn-secondary btn-sm detail-btn" data-id="${item.id}">TOPSIS Matris Detayı</button>
-          </div>
-        </div>
-      </article>
-    `;
+      `;
     })
     .join('');
 
-  listEl.querySelectorAll('.compare-cb').forEach((cb) => {
-    cb.addEventListener('change', (e) => {
-      const id = e.target.dataset.id;
-      if (e.target.checked) {
-        if (appState.selectedCompareIds.length >= 3) appState.selectedCompareIds.shift();
-        appState.selectedCompareIds.push(id);
-      } else {
-        appState.selectedCompareIds = appState.selectedCompareIds.filter((x) => x !== id);
-      }
-      document.getElementById('compareSelectionInfo').textContent =
-        appState.selectedCompareIds.length > 0
-          ? `Seçili (${appState.selectedCompareIds.length}/3): ${appState.selectedCompareIds.join(', ')}`
-          : 'Karşılaştırma için 2–3 ilan seçebilirsiniz';
-    });
-  });
-
-  listEl.querySelectorAll('.detail-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const item = data.results.find((r) => r.id === btn.dataset.id);
-      if (item) openDetailModal(item);
-    });
-  });
+  document.getElementById('analysisSpearman').textContent =
+    data.matchedCount >= 2 ? `${data.spearmanRho.toFixed(4)}` : 'En az 2 aday gerekli';
 }
 
 function openDetailModal(item) {
-  document.getElementById('modalTitle').textContent = `#${item.rank} ${item.title} — TOPSIS Matematiksel Dökümü`;
+  document.getElementById('modalTitle').textContent = `${item.rank}. Öneri: ${item.title} — Matematiksel Puan Dökümü`;
   const rows = appState.criteria
     .map(
       (c) => `
       <tr>
-        <td>${c.label} (${c.direction === 'min' ? 'Min' : 'Max'})</td>
+        <td>${escapeHtml(c.label)} (${c.direction === 'min' ? 'Düşük iyi' : 'Yüksek iyi'})</td>
         <td>${item.weightedValues[c.key]}</td>
         <td>${appState.lastEvaluation.idealBest[c.key]}</td>
         <td>${appState.lastEvaluation.idealWorst[c.key]}</td>
@@ -542,10 +704,10 @@ function openDetailModal(item) {
     .join('');
 
   document.getElementById('modalBody').innerHTML = `
-    <p class="helper-text">
+    <p class="muted-note">
       Pozitif İdeale Uzaklık <strong>S+ = ${item.sPlus}</strong> · Negatif İdeale Uzaklık <strong>S- = ${item.sMinus}</strong> · Göreceli Yakınlık <strong>C* = S- / (S+ + S-) = ${item.topsisScore}</strong>
     </p>
-    <div class="table-wrap mt-16">
+    <div class="table-wrap mt-20">
       <table class="data-table">
         <thead>
           <tr><th>Kriter</th><th>Ağırlıklı Değer (v<sub>ij</sub>)</th><th>İdeal A+</th><th>Negatif A-</th><th>Katkı</th></tr>
@@ -561,7 +723,81 @@ function closeModal() {
   document.getElementById('detailModal').classList.add('hidden');
 }
 
-function renderMapAndRadar() {
+function renderSideBySideTable(items) {
+  const container = document.getElementById('compareTableContainer');
+  if (!items || items.length === 0) {
+    container.innerHTML = '<p class="muted-note">Karşılaştırılacak seçenek bulunamadı.</p>';
+    return;
+  }
+
+  const minCost = Math.min(...items.map((i) => i.totalCost));
+  const minDist = Math.min(...items.map((i) => i.distanceKm));
+  const maxTransit = Math.max(...items.map((i) => i.transitScore));
+  const maxComfort = Math.max(...items.map((i) => i.comfortScore));
+  const minAge = Math.min(...items.map((i) => i.buildingAge));
+  const maxScore = Math.max(...items.map((i) => i.topsisScore));
+
+  const headers = items
+    .map((it) => `<th>${it.rank}. Öneri<br/><small>${escapeHtml(it.district)}</small></th>`)
+    .join('');
+
+  const rows = [
+    {
+      label: 'İlan',
+      cells: items.map((it) => `<td><strong>${escapeHtml(it.title)}</strong></td>`)
+    },
+    {
+      label: 'Uyum Oranı',
+      cells: items.map(
+        (it) =>
+          `<td class="${it.topsisScore === maxScore ? 'best-cell' : ''}">%${Math.round(it.topsisScore * 100)}</td>`
+      )
+    },
+    {
+      label: 'Aylık Toplam',
+      cells: items.map(
+        (it) =>
+          `<td class="${it.totalCost === minCost ? 'best-cell' : ''}">${it.totalCost.toLocaleString('tr-TR')} TL</td>`
+      )
+    },
+    {
+      label: 'Mesafe & Süre',
+      cells: items.map(
+        (it) =>
+          `<td class="${it.distanceKm === minDist ? 'best-cell' : ''}">${it.distanceKm} km (~${it.travelMinutes} dk)</td>`
+      )
+    },
+    {
+      label: 'Ulaşım Puanı',
+      cells: items.map(
+        (it) => `<td class="${it.transitScore === maxTransit ? 'best-cell' : ''}">${it.transitScore}/10</td>`
+      )
+    },
+    {
+      label: 'Konfor Puanı',
+      cells: items.map(
+        (it) => `<td class="${it.comfortScore === maxComfort ? 'best-cell' : ''}">${it.comfortScore}/10</td>`
+      )
+    },
+    {
+      label: 'Bina Yaşı',
+      cells: items.map(
+        (it) => `<td class="${it.buildingAge === minAge ? 'best-cell' : ''}">${it.buildingAge} yıl</td>`
+      )
+    }
+  ];
+
+  container.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Özellik</th>${headers}</tr></thead>
+      <tbody>
+        ${rows.map((r) => `<tr><td><strong>${r.label}</strong></td>${r.cells.join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderMapAndCompare() {
   if (!appState.lastEvaluation) return;
   const { campus, results } = appState.lastEvaluation;
 
@@ -574,18 +810,18 @@ function renderMapAndRadar() {
   );
 
   const selected = results.filter((r) => appState.selectedCompareIds.includes(r.id));
-  const radarItems = selected.length >= 2 ? selected : results.slice(0, 3);
-  document.getElementById('radarSubtitle').textContent =
+  const compareItems = selected.length >= 2 ? selected : results.slice(0, 3);
+  const subtitle =
     selected.length >= 2
-      ? `Seçtiğiniz ${radarItems.length} ilanın karşılaştırması`
-      : 'İlk 3 sıradaki ilanın karşılaştırması (listeden 2–3 ilan seçerek özelleştirebilirsiniz)';
+      ? `Seçtiğin ${compareItems.length} ilan yan yana karşılaştırılıyor`
+      : 'En uygun ilk 3 öneri karşılaştırılıyor (Ev Bul ekranından kendin de seçebilirsin)';
 
-  renderRadarChartSvg(document.getElementById('svgRadarContainer'), radarItems, appState.criteria);
-  renderContributionsBarSvg(
-    document.getElementById('svgContributionsContainer'),
-    results,
-    appState.criteria
-  );
+  document.getElementById('compareTableSubtitle').textContent = subtitle;
+  document.getElementById('radarSubtitle').textContent = subtitle;
+
+  renderSideBySideTable(compareItems);
+  renderRadarChartSvg(document.getElementById('svgRadarContainer'), compareItems, appState.criteria);
+  renderContributionsBarSvg(document.getElementById('svgContributionsContainer'), results, appState.criteria);
 }
 
 async function loadSensitivity() {
@@ -612,7 +848,7 @@ async function loadSensitivity() {
 
   const tableBox = document.getElementById('sensitivityTableBox');
   if (data.rankReversals.length === 0) {
-    tableBox.innerHTML = '<p class="helper-text">Bu kriter %5–%60 aralığında değişirken ilk 5 sırası kararlı kalmıştır.</p>';
+    tableBox.innerHTML = '<p class="muted-note">Bu kriter %5–%60 aralığında değişirken ilk 5 sırası kararlı kalmıştır.</p>';
   } else {
     tableBox.innerHTML = `
       <div class="table-wrap">
@@ -622,7 +858,7 @@ async function loadSensitivity() {
             ${data.rankReversals
               .map(
                 (r) =>
-                  `<tr><td><strong>%${Math.round(r.atWeight * 100)}</strong></td><td>${r.newLeaderTitle}</td><td>${r.topOrder.join(' → ')}</td></tr>`
+                  `<tr><td><strong>%${Math.round(r.atWeight * 100)}</strong></td><td>${escapeHtml(r.newLeaderTitle)}</td><td>${escapeHtml(r.topOrder.join(' → '))}</td></tr>`
               )
               .join('')}
           </tbody>
@@ -638,25 +874,25 @@ async function loadValidationReport() {
 
   const s = report.summary;
   document.getElementById('validationKpis').innerHTML = `
-    <div class="kpi-card"><span class="kpi-label">Senaryo Başarısı</span><strong class="kpi-value accent-emerald">${s.passedScenarios}/${s.totalScenarios} (%${s.passRatePercent})</strong></div>
-    <div class="kpi-card"><span class="kpi-label">AHP Tutarlılık Yakalama</span><strong class="kpi-value accent-indigo">%${s.ahpConsistencyAccuracyPercent}</strong></div>
-    <div class="kpi-card"><span class="kpi-label">Sert Kısıt İhlali</span><strong class="kpi-value">${s.hardConstraintViolations}</strong></div>
-    <div class="kpi-card"><span class="kpi-label">Ort. Spearman &rho; / Süre</span><strong class="kpi-value">${s.avgSpearmanRho} · ${s.avgDurationMs} ms</strong></div>
+    <div class="mini-stat"><span>Senaryo Başarısı</span><strong>${s.passedScenarios}/${s.totalScenarios} (%${s.passRatePercent})</strong></div>
+    <div class="mini-stat"><span>AHP Tutarlılık Yakalama</span><strong>%${s.ahpConsistencyAccuracyPercent}</strong></div>
+    <div class="mini-stat"><span>Sert Kısıt İhlali</span><strong>${s.hardConstraintViolations}</strong></div>
+    <div class="mini-stat"><span>Ort. Spearman &rho; / Süre</span><strong>${s.avgSpearmanRho} · ${s.avgDurationMs} ms</strong></div>
   `;
 
   document.querySelector('#validationTable tbody').innerHTML = report.scenarios
     .map(
       (scn) => `
       <tr>
-        <td><strong>${scn.id}</strong></td>
-        <td>${scn.name}</td>
-        <td>${scn.campusName}</td>
+        <td><strong>${escapeHtml(scn.id)}</strong></td>
+        <td>${escapeHtml(scn.name)}</td>
+        <td>${escapeHtml(scn.campusName)}</td>
         <td>${scn.matchedCount}</td>
         <td>${scn.cr ?? '—'}</td>
         <td>${scn.spearmanRho ?? '—'}</td>
         <td>${scn.durationMs} ms</td>
         <td><span class="${scn.passed ? 'badge-ok' : 'badge-fail'}">${scn.passed ? 'GEÇTİ' : 'KALDI'}</span></td>
-        <td>${scn.details}</td>
+        <td>${escapeHtml(scn.details)}</td>
       </tr>
     `
     )
@@ -664,7 +900,7 @@ async function loadValidationReport() {
 }
 
 async function init() {
-  initTabs();
+  initNavigation();
   const boot = await apiJson('/api/bootstrap');
   appState.criteria = boot.criteria;
   appState.campuses = boot.campuses;
@@ -674,9 +910,9 @@ async function init() {
   populateStaticSelectors();
   renderWeightSliders();
   renderAhpPairs();
-  syncWeightModeUI();
   initControlListeners();
   await runEvaluate();
+  syncSlidersFromWeights(appState.lastEvaluation?.weights);
 }
 
 init();
