@@ -1,8 +1,36 @@
 /**
- * RentWise Saf SVG Grafik Üreticileri (Sıcak Editöryal Palet).
+ * RentWise Grafik Üreticileri (OpenStreetMap + Koyu/Açık Tema & TR/EN Duyarlı SVG).
  */
 
+import { getCriterionLabel } from './i18n.js';
+
 const PALETTE = ['#2d6a4f', '#c85a32', '#2b5b84', '#b07d2b', '#7a4e6d'];
+const PALETTE_DARK = ['#52b788', '#df7249', '#6fa3cf', '#d49b3b', '#b87ba8'];
+
+function getChartTheme() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  return isDark
+    ? {
+        bg: '#282520',
+        border: '#3a352e',
+        grid: '#3a352e',
+        axis: '#544e44',
+        text: '#f2efe9',
+        muted: '#aba498',
+        river: '#4f7a94',
+        palette: PALETTE_DARK
+      }
+    : {
+        bg: '#faf8f4',
+        border: '#e6e1d6',
+        grid: '#e6e1d6',
+        axis: '#d9d2c3',
+        text: '#1b1b18',
+        muted: '#625f57',
+        river: '#9ecae1',
+        palette: PALETTE
+      };
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -15,12 +43,12 @@ function escapeHtml(str) {
 let leafletMap = null;
 let leafletLayerGroup = null;
 
-/**
- * Gerçek OpenStreetMap + Leaflet haritasını çizer; çevrimdışı durumda
- * otomatik olarak Porsuk Çayı & Eskişehir mahalle etiketli SVG B Planına düşer.
- */
-export function renderInteractiveMap(container, badgeEl, campus, results, hoverTarget, onSelectListing) {
+export function renderInteractiveMap(container, badgeEl, campus, results, hoverTarget, onSelectListing, lang = 'tr') {
   if (!campus || !container) return;
+
+  const isEn = lang === 'en';
+  const offlineLabel = isEn ? 'Offline Schematic Map (Plan B)' : 'Çevrimdışı Şematik Harita (B Planı)';
+  const onlineLabel = isEn ? 'Live OpenStreetMap' : 'Canlı OpenStreetMap Haritası';
 
   if (typeof window.L === 'undefined') {
     if (leafletMap) {
@@ -28,8 +56,8 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
       leafletMap = null;
       leafletLayerGroup = null;
     }
-    if (badgeEl) badgeEl.textContent = 'Çevrimdışı Şematik Harita (B Planı)';
-    renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing);
+    if (badgeEl) badgeEl.textContent = offlineLabel;
+    renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing, lang);
     return;
   }
 
@@ -41,7 +69,7 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
     let tileErrors = 0;
     const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap katkıcıları'
+      attribution: '&copy; OpenStreetMap'
     });
 
     tileLayer.on('tileerror', () => {
@@ -50,8 +78,8 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
         leafletMap.remove();
         leafletMap = null;
         leafletLayerGroup = null;
-        if (badgeEl) badgeEl.textContent = 'Çevrimdışı Şematik Harita (B Planı)';
-        renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing);
+        if (badgeEl) badgeEl.textContent = offlineLabel;
+        renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing, lang);
       }
     });
 
@@ -59,10 +87,9 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
     leafletLayerGroup = L.layerGroup().addTo(leafletMap);
   }
 
-  if (badgeEl) badgeEl.textContent = 'Canlı OpenStreetMap Haritası';
+  if (badgeEl) badgeEl.textContent = onlineLabel;
   leafletLayerGroup.clearLayers();
 
-  // Kampüs mesafe halkaları (2 km, 4 km, 7 km)
   [2000, 4000, 7000].forEach((meters) => {
     L.circle([campus.lat, campus.lon], {
       radius: meters,
@@ -73,7 +100,6 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
     }).addTo(leafletLayerGroup);
   });
 
-  // Kampüs pini
   const campusIcon = L.divIcon({
     className: '',
     html: `<div class="rw-campus-pin">${escapeHtml(campus.name)}</div>`,
@@ -105,16 +131,22 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
       zIndexOffset: item.rank <= 3 ? 300 : 100
     }).addTo(leafletLayerGroup);
 
+    const pickWord = isEn ? `#${item.rank} Pick` : `${item.rank}. Öneri`;
+    const matchWord = isEn ? 'Match' : 'Uyum';
+    const toCamp = isEn ? 'To campus:' : 'Kampüse:';
+    const minWord = isEn ? 'min' : 'dk';
+    const detailBtnWord = isEn ? 'View Mathematical Details' : 'Matematiksel Detayı Gör';
+
     marker.on('mouseover', () => {
-      hoverTarget.innerHTML = `<strong>${item.rank}. Öneri — ${escapeHtml(item.title)}</strong> (${escapeHtml(item.district)}) · Toplam: <strong>${item.totalCost.toLocaleString('tr-TR')} TL</strong> · Kampüse: <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} dk) · Uyum: <strong>%${Math.round(item.topsisScore * 100)}</strong>`;
+      hoverTarget.innerHTML = `<strong>${pickWord} — ${escapeHtml(item.title)}</strong> (${escapeHtml(item.district)}) · <strong>${item.totalCost.toLocaleString(isEn ? 'en-US' : 'tr-TR')} TL</strong> · ${toCamp} <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} ${minWord}) · ${matchWord}: <strong>%${Math.round(item.topsisScore * 100)}</strong>`;
     });
 
     const popupHtml = `
       <div>
-        <strong>${item.rank}. Öneri · ${escapeHtml(item.title)}</strong><br/>
-        <span>${escapeHtml(item.district)} · <strong>${item.totalCost.toLocaleString('tr-TR')} TL/ay</strong></span><br/>
-        <span>Kampüse ${item.distanceKm} km (~${item.travelMinutes} dk) · Uyum: <strong>%${Math.round(item.topsisScore * 100)}</strong></span><br/>
-        <button type="button" class="popup-detail-btn" data-listing-id="${escapeHtml(item.id)}">Matematiksel Detayı Gör</button>
+        <strong>${pickWord} · ${escapeHtml(item.title)}</strong><br/>
+        <span>${escapeHtml(item.district)} · <strong>${item.totalCost.toLocaleString(isEn ? 'en-US' : 'tr-TR')} TL/${isEn ? 'mo' : 'ay'}</strong></span><br/>
+        <span>${item.distanceKm} km (~${item.travelMinutes} ${minWord}) · ${matchWord}: <strong>${Math.round(item.topsisScore * 100)}%</strong></span><br/>
+        <button type="button" class="popup-detail-btn" data-listing-id="${escapeHtml(item.id)}">${detailBtnWord}</button>
       </div>
     `;
     marker.bindPopup(popupHtml);
@@ -135,8 +167,10 @@ export function renderInteractiveMap(container, badgeEl, campus, results, hoverT
   }, 80);
 }
 
-export function renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing) {
+export function renderCampusMapSvg(container, campus, results, hoverTarget, onSelectListing, lang = 'tr') {
   if (!campus) return;
+  const theme = getChartTheme();
+  const isEn = lang === 'en';
   const w = 560;
   const h = 400;
   const cx = w / 2;
@@ -152,7 +186,6 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
     return { x: cx + dxKm * pxPerKm, y: cy - dyKm * pxPerKm };
   };
 
-  // Eskişehir Porsuk Çayı yaklaşık hattı (çevrimdışı harita bağlamı)
   const porsukPoints = [
     [39.756, 30.445],
     [39.766, 30.485],
@@ -175,17 +208,16 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
   ]
     .map((lm) => {
       const p = toXY(lm.lat, lm.lon);
-      return `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="10" font-style="italic" fill="#8c877c" text-anchor="middle">${lm.name}</text>`;
+      return `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="10" font-style="italic" fill="${theme.muted}" text-anchor="middle">${lm.name}</text>`;
     })
     .join('');
 
-  const rings = [2, 4, 7];
-  const ringMarkup = rings
+  const ringMarkup = [2, 4, 7]
     .map((km) => {
       const r = km * pxPerKm;
       return `
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d9d2c3" stroke-dasharray="4 4" />
-        <text x="${cx + 4}" y="${cy - r + 12}" font-size="10" fill="#625f57">${km} km</text>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${theme.axis}" stroke-dasharray="4 4" />
+        <text x="${cx + 4}" y="${cy - r + 12}" font-size="10" fill="${theme.muted}">${km} km</text>
       `;
     })
     .join('');
@@ -194,15 +226,15 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
     .map((item) => {
       const p = toXY(item.lat, item.lon);
       const color =
-        item.topsisScore >= 0.7 ? '#2d6a4f' : item.topsisScore >= 0.5 ? '#2b5b84' : '#b07d2b';
+        item.topsisScore >= 0.7 ? theme.palette[0] : item.topsisScore >= 0.5 ? theme.palette[2] : theme.palette[3];
       const radius = item.rank <= 3 ? 8 : 6;
 
       return `
         <g class="map-node" data-id="${escapeHtml(item.id)}" style="cursor:pointer;">
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${radius}" fill="${color}" stroke="#ffffff" stroke-width="2" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${radius}" fill="${color}" stroke="${theme.bg}" stroke-width="2" />
           ${
             item.rank <= 5
-              ? `<text x="${(p.x + 9).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" font-size="10" font-weight="700" fill="#1b1b18">#${item.rank}</text>`
+              ? `<text x="${(p.x + 9).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" font-size="10" font-weight="700" fill="${theme.text}">#${item.rank}</text>`
               : ''
           }
         </g>
@@ -210,20 +242,24 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
     })
     .join('');
 
+  const l1 = isEn ? '70%+ Match' : '%70+ Uyum';
+  const l2 = isEn ? '50–69% Match' : '%50–69 Uyum';
+  const l3 = isEn ? '< 50%' : '%50 Altı';
+
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;">
-      <polyline points="${porsukPoints}" fill="none" stroke="#9ecae1" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:${theme.bg};border-radius:10px;">
+      <polyline points="${porsukPoints}" fill="none" stroke="${theme.river}" stroke-width="5" stroke-linecap="round" opacity="0.65" />
       ${landmarks}
       ${ringMarkup}
       <g>
-        <circle cx="${cx}" cy="${cy}" r="10" fill="#c85a32" stroke="#ffffff" stroke-width="2.5" />
-        <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b18">${escapeHtml(campus.name)}</text>
+        <circle cx="${cx}" cy="${cy}" r="10" fill="${theme.palette[1]}" stroke="${theme.bg}" stroke-width="2.5" />
+        <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="${theme.text}">${escapeHtml(campus.name)}</text>
       </g>
       ${pointsMarkup}
       <g transform="translate(14, ${h - 24})">
-        <circle cx="6" cy="0" r="5" fill="#2d6a4f" /><text x="15" y="4" font-size="10" fill="#1b1b18">%70+ Uyum</text>
-        <circle cx="96" cy="0" r="5" fill="#2b5b84" /><text x="105" y="4" font-size="10" fill="#1b1b18">%50–69 Uyum</text>
-        <circle cx="192" cy="0" r="5" fill="#b07d2b" /><text x="201" y="4" font-size="10" fill="#1b1b18">%50 Altı</text>
+        <circle cx="6" cy="0" r="5" fill="${theme.palette[0]}" /><text x="15" y="4" font-size="10" fill="${theme.text}">${l1}</text>
+        <circle cx="96" cy="0" r="5" fill="${theme.palette[2]}" /><text x="105" y="4" font-size="10" fill="${theme.text}">${l2}</text>
+        <circle cx="192" cy="0" r="5" fill="${theme.palette[3]}" /><text x="201" y="4" font-size="10" fill="${theme.text}">${l3}</text>
       </g>
     </svg>
   `;
@@ -234,16 +270,20 @@ export function renderCampusMapSvg(container, campus, results, hoverTarget, onSe
     const item = resultMap.get(id);
     if (!item) return;
 
+    const pickWord = isEn ? `#${item.rank} Pick` : `${item.rank}. Öneri`;
+    const minWord = isEn ? 'min' : 'dk';
     node.addEventListener('mouseenter', () => {
-      hoverTarget.innerHTML = `<strong>${item.rank}. Öneri — ${escapeHtml(item.title)}</strong> (${escapeHtml(item.district)}) · Toplam: <strong>${item.totalCost.toLocaleString('tr-TR')} TL</strong> · Kampüse: <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} dk) · Uyum: <strong>%${Math.round(item.topsisScore * 100)}</strong>`;
+      hoverTarget.innerHTML = `<strong>${pickWord} — ${escapeHtml(item.title)}</strong> (${escapeHtml(item.district)}) · <strong>${item.totalCost.toLocaleString(isEn ? 'en-US' : 'tr-TR')} TL</strong> · <strong>${item.distanceKm} km</strong> (~${item.travelMinutes} ${minWord}) · <strong>${Math.round(item.topsisScore * 100)}%</strong>`;
     });
     node.addEventListener('click', () => onSelectListing(item));
   });
 }
 
-export function renderRadarChartSvg(container, items, criteria) {
+export function renderRadarChartSvg(container, items, criteria, lang = 'tr') {
+  const theme = getChartTheme();
+  const isEn = lang === 'en';
   if (!items || items.length === 0) {
-    container.innerHTML = '<p class="muted-note">Karşılaştırılacak aday bulunamadı.</p>';
+    container.innerHTML = `<p class="muted-note">${isEn ? 'No listings to compare.' : 'Karşılaştırılacak aday bulunamadı.'}</p>`;
     return;
   }
 
@@ -260,8 +300,7 @@ export function renderRadarChartSvg(container, items, criteria) {
     extents[c.key] = { min: Math.min(...vals), max: Math.max(...vals) };
   });
 
-  const gridLevels = [0.25, 0.5, 0.75, 1.0];
-  const gridSvg = gridLevels
+  const gridSvg = [0.25, 0.5, 0.75, 1.0]
     .map((lvl) => {
       const pts = criteria
         .map((_, idx) => {
@@ -269,7 +308,7 @@ export function renderRadarChartSvg(container, items, criteria) {
           return `${(cx + Math.cos(angle) * maxR * lvl).toFixed(1)},${(cy + Math.sin(angle) * maxR * lvl).toFixed(1)}`;
         })
         .join(' ');
-      return `<polygon points="${pts}" fill="none" stroke="#e6e1d6" />`;
+      return `<polygon points="${pts}" fill="none" stroke="${theme.grid}" />`;
     })
     .join('');
 
@@ -281,15 +320,15 @@ export function renderRadarChartSvg(container, items, criteria) {
       const lx = cx + Math.cos(angle) * (maxR + 22);
       const ly = cy + Math.sin(angle) * (maxR + 18);
       return `
-        <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#d9d2c3" />
-        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#1b1b18">${escapeHtml(c.shortLabel)}</text>
+        <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${theme.axis}" />
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${theme.text}">${escapeHtml(getCriterionLabel(lang, c.key, 'short'))}</text>
       `;
     })
     .join('');
 
   const polygonsSvg = items
     .map((item, idx) => {
-      const color = PALETTE[idx % PALETTE.length];
+      const color = theme.palette[idx % theme.palette.length];
       const pts = criteria
         .map((c, cIdx) => {
           const val = getRawValue(item, c.key);
@@ -304,23 +343,25 @@ export function renderRadarChartSvg(container, items, criteria) {
           return `${(cx + Math.cos(angle) * r).toFixed(1)},${(cy + Math.sin(angle) * r).toFixed(1)}`;
         })
         .join(' ');
-      return `<polygon points="${pts}" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.2" />`;
+      return `<polygon points="${pts}" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2.2" />`;
     })
     .join('');
 
   const legendSvg = items
     .map((item, idx) => {
-      const color = PALETTE[idx % PALETTE.length];
+      const color = theme.palette[idx % theme.palette.length];
       const y = 350 + idx * 17;
+      const pick = isEn ? `#${item.rank} Pick` : `${item.rank}. Öneri`;
+      const match = isEn ? `${Math.round(item.topsisScore * 100)}% Match` : `%${Math.round(item.topsisScore * 100)} Uyum`;
       return `
         <rect x="20" y="${y - 9}" width="10" height="10" rx="2" fill="${color}" />
-        <text x="36" y="${y}" font-size="11" fill="#1b1b18">${item.rank}. Öneri: ${escapeHtml(item.title)} (%${Math.round(item.topsisScore * 100)} Uyum)</text>
+        <text x="36" y="${y}" font-size="11" fill="${theme.text}">${pick}: ${escapeHtml(item.title)} (${match})</text>
       `;
     })
     .join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;border:1px solid #e6e1d6;">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:${theme.bg};border-radius:10px;border:1px solid ${theme.border};">
       ${gridSvg}
       ${axesSvg}
       ${polygonsSvg}
@@ -329,9 +370,11 @@ export function renderRadarChartSvg(container, items, criteria) {
   `;
 }
 
-export function renderContributionsBarSvg(container, topResults, criteria) {
+export function renderContributionsBarSvg(container, topResults, criteria, lang = 'tr') {
+  const theme = getChartTheme();
+  const isEn = lang === 'en';
   if (!topResults || topResults.length === 0) {
-    container.innerHTML = '<p class="muted-note">Gösterilecek sonuç yok.</p>';
+    container.innerHTML = `<p class="muted-note">${isEn ? 'No results to display.' : 'Gösterilecek sonuç yok.'}</p>`;
     return;
   }
 
@@ -341,7 +384,7 @@ export function renderContributionsBarSvg(container, topResults, criteria) {
   const h = rows.length * rowH + 54;
   const leftPad = 18;
   const barMaxW = 560;
-  const colors = ['#2d6a4f', '#c85a32', '#2b5b84', '#b07d2b', '#7a4e6d', '#625f57'];
+  const colors = [...theme.palette, theme.muted];
 
   const barsSvg = rows
     .map((item, rIdx) => {
@@ -353,15 +396,17 @@ export function renderContributionsBarSvg(container, topResults, criteria) {
           const segW = (val / 100) * barMaxW;
           const x = cursorX;
           cursorX += segW;
-          return `<rect x="${x.toFixed(1)}" y="${baseY + 18}" width="${Math.max(0, segW).toFixed(1)}" height="18" fill="${colors[cIdx % colors.length]}"><title>${escapeHtml(c.shortLabel)}: ${val.toFixed(1)} puan</title></rect>`;
+          const lbl = getCriterionLabel(lang, c.key, 'short');
+          return `<rect x="${x.toFixed(1)}" y="${baseY + 18}" width="${Math.max(0, segW).toFixed(1)}" height="18" fill="${colors[cIdx % colors.length]}"><title>${escapeHtml(lbl)}: ${val.toFixed(1)} ${isEn ? 'pts' : 'puan'}</title></rect>`;
         })
         .join('');
 
       const total = criteria.reduce((s, c) => s + (item.contributions[c.key] || 0), 0);
+      const pick = isEn ? `#${item.rank} Pick` : `${item.rank}. Öneri`;
       return `
-        <text x="${leftPad}" y="${baseY + 12}" font-size="11.5" font-weight="600" fill="#1b1b18">${item.rank}. Öneri · ${escapeHtml(item.title.slice(0, 42))}</text>
+        <text x="${leftPad}" y="${baseY + 12}" font-size="11.5" font-weight="600" fill="${theme.text}">${pick} · ${escapeHtml(item.title.slice(0, 42))}</text>
         ${segs}
-        <text x="${(cursorX + 8).toFixed(1)}" y="${baseY + 31}" font-size="11" font-weight="700" fill="#625f57">${total.toFixed(1)}</text>
+        <text x="${(cursorX + 8).toFixed(1)}" y="${baseY + 31}" font-size="11" font-weight="700" fill="${theme.muted}">${total.toFixed(1)}</text>
       `;
     })
     .join('');
@@ -372,22 +417,24 @@ export function renderContributionsBarSvg(container, topResults, criteria) {
       const y = h - 14;
       return `
         <rect x="${x}" y="${y - 9}" width="10" height="10" rx="2" fill="${colors[idx % colors.length]}" />
-        <text x="${x + 14}" y="${y}" font-size="11" fill="#1b1b18">${escapeHtml(c.shortLabel)}</text>
+        <text x="${x + 14}" y="${y}" font-size="11" fill="${theme.text}">${escapeHtml(getCriterionLabel(lang, c.key, 'short'))}</text>
       `;
     })
     .join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;border:1px solid #e6e1d6;">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:${theme.bg};border-radius:10px;border:1px solid ${theme.border};">
       ${barsSvg}
       ${legendSvg}
     </svg>
   `;
 }
 
-export function renderSensitivitySvg(container, data) {
+export function renderSensitivitySvg(container, data, lang = 'tr') {
+  const theme = getChartTheme();
+  const isEn = lang === 'en';
   if (!data || !data.trackedListings || data.trackedListings.length === 0) {
-    container.innerHTML = '<p class="muted-note">Duyarlılık analizi için yeterli aday yok.</p>';
+    container.innerHTML = `<p class="muted-note">${isEn ? 'Not enough candidates for sensitivity analysis.' : 'Duyarlılık analizi için yeterli aday yok.'}</p>`;
     return;
   }
 
@@ -409,8 +456,8 @@ export function renderSensitivitySvg(container, data) {
     .map((v) => {
       const y = yOf(v);
       return `
-        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e6e1d6" />
-        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#625f57">${v.toFixed(2)}</text>
+        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${theme.grid}" />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${theme.muted}">${v.toFixed(2)}</text>
       `;
     })
     .join('');
@@ -418,27 +465,27 @@ export function renderSensitivitySvg(container, data) {
   const xTicks = data.weightsTested
     .map((wt) => {
       const x = xOf(wt);
-      return `<text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" fill="#625f57">%${Math.round(wt * 100)}</text>`;
+      return `<text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" fill="${theme.muted}">${Math.round(wt * 100)}%</text>`;
     })
     .join('');
 
   const reversalLines = data.rankReversals
     .map((rev) => {
       const x = xOf(rev.atWeight);
-      return `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#b42318" stroke-dasharray="4 3" stroke-width="1.4" />`;
+      return `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#d9534f" stroke-dasharray="4 3" stroke-width="1.4" />`;
     })
     .join('');
 
   const linesSvg = data.trackedListings
     .map((listing, idx) => {
-      const color = PALETTE[idx % PALETTE.length];
+      const color = theme.palette[idx % theme.palette.length];
       const d = listing.points
         .map((p, pIdx) => `${pIdx === 0 ? 'M' : 'L'} ${xOf(p.weight).toFixed(1)} ${yOf(p.score).toFixed(1)}`)
         .join(' ');
       const dots = listing.points
         .map(
           (p) =>
-            `<circle cx="${xOf(p.weight).toFixed(1)}" cy="${yOf(p.score).toFixed(1)}" r="3.5" fill="${color}"><title>${escapeHtml(listing.title)} | Ağırlık: %${Math.round(p.weight * 100)} | Skor: ${p.score.toFixed(3)} (#${p.rank})</title></circle>`
+            `<circle cx="${xOf(p.weight).toFixed(1)}" cy="${yOf(p.score).toFixed(1)}" r="3.5" fill="${color}"><title>${escapeHtml(listing.title)} | ${isEn ? 'Weight' : 'Ağırlık'}: ${Math.round(p.weight * 100)}% | ${isEn ? 'Score' : 'Skor'}: ${p.score.toFixed(3)} (#${p.rank})</title></circle>`
         )
         .join('');
       return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.4" />${dots}`;
@@ -447,20 +494,20 @@ export function renderSensitivitySvg(container, data) {
 
   const legendSvg = data.trackedListings
     .map((l, idx) => {
-      const color = PALETTE[idx % PALETTE.length];
+      const color = theme.palette[idx % theme.palette.length];
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const x = padL + col * 420;
       const y = h - 42 + row * 18;
       return `
         <rect x="${x}" y="${y - 9}" width="10" height="10" rx="2" fill="${color}" />
-        <text x="${x + 15}" y="${y}" font-size="11" fill="#1b1b18">${escapeHtml(l.title)} (${escapeHtml(l.district)})</text>
+        <text x="${x + 15}" y="${y}" font-size="11" fill="${theme.text}">${escapeHtml(l.title)} (${escapeHtml(l.district)})</text>
       `;
     })
     .join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#faf8f4;border-radius:10px;border:1px solid #e6e1d6;">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:${theme.bg};border-radius:10px;border:1px solid ${theme.border};">
       ${yTicks}
       ${xTicks}
       ${reversalLines}

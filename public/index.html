@@ -23,13 +23,35 @@
       </a>
 
       <nav class="main-nav" aria-label="Ana menü">
-        <button type="button" class="nav-btn active" data-tab="decision">Ev Bul</button>
-        <button type="button" class="nav-btn" data-tab="map">Harita &amp; Kıyasla</button>
-        <button type="button" class="nav-btn" data-tab="add">İlan Ekle</button>
+        <button type="button" class="nav-btn active" data-tab="decision" data-i18n="navFindHome">Ev Bul</button>
+        <button type="button" class="nav-btn" data-tab="map" data-i18n="navMapCompare">Harita &amp; Kıyasla</button>
+        <button type="button" class="nav-btn" data-tab="add" data-i18n="navAddListing">İlan Ekle</button>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="analysis-toggle-btn" data-tab="analysis" id="openAnalysisBtn">
+        <div class="lang-switch" role="group" aria-label="Dil seçimi">
+          <button type="button" class="lang-btn active" id="langTrBtn" data-lang="tr">TR</button>
+          <button type="button" class="lang-btn" id="langEnBtn" data-lang="en">EN</button>
+        </div>
+
+        <button type="button" class="icon-toggle-btn" id="themeToggleBtn" aria-label="Tema değiştir" title="Koyu Tema">
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="analysis-toggle-btn" data-tab="analysis" id="openAnalysisBtn" data-i18n="navAnalysisPanel">
           Analiz Paneli
         </button>
       </div>
@@ -37,24 +59,24 @@
   </header>
 
   <main class="container main-content">
-    <!-- SEKME 1: EV BUL (SON KULLANICI ANA EKRANI) -->
+    <!-- SEKME 1: EV BUL -->
     <section id="tab-decision" class="tab-panel active">
       <div class="hero-intro">
-        <h1>Kampüsüne ve bütçene en uygun evi bul</h1>
-        <p>Bütçe, mesafe, ulaşım ve bina durumunu birlikte değerlendirip sana en uygun seçenekleri sade bir gerekçeyle sıralıyoruz.</p>
+        <h1 data-i18n="heroTitle">Kampüsüne ve bütçene en uygun evi bul</h1>
+        <p data-i18n="heroSubtitle">Bütçe, mesafe, ulaşım ve bina durumunu birlikte değerlendirip sana en uygun seçenekleri sade bir gerekçeyle sıralıyoruz.</p>
       </div>
 
       <div class="search-shell">
         <div class="search-bar-grid">
           <div class="search-field">
-            <label for="campusSelect">Hangi kampüse gidiyorsun?</label>
+            <label for="campusSelect" data-i18n="campusLabel">Hangi kampüse gidiyorsun?</label>
             <select id="campusSelect" class="input-control"></select>
             <span class="field-hint" id="campusDescription"></span>
           </div>
 
           <div class="search-field">
             <div class="field-row-head">
-              <label for="maxBudgetInput">En fazla aylık bütçen</label>
+              <label for="maxBudgetInput" data-i18n="maxBudgetLabel">En fazla aylık bütçen</label>
               <strong id="maxBudgetLabel" class="accent-value">18.000 TL</strong>
             </div>
             <input id="maxBudgetInput" type="range" min="5000" max="25000" step="500" value="18000" />
@@ -62,61 +84,60 @@
           </div>
 
           <div class="search-field">
-            <label>Konut türü</label>
+            <label data-i18n="housingTypeLabel">Konut türü</label>
             <div class="type-pills" id="typePills">
-              <button type="button" class="pill-btn active" data-type="all">Tümü</button>
-              <button type="button" class="pill-btn" data-type="ev">Ev</button>
-              <button type="button" class="pill-btn" data-type="yurt">Yurt</button>
-              <button type="button" class="pill-btn" data-type="oda">Oda</button>
+              <button type="button" class="pill-btn active" data-type="all" data-i18n="typeAll">Tümü</button>
+              <button type="button" class="pill-btn" data-type="ev" data-i18n="typeEv">Ev</button>
+              <button type="button" class="pill-btn" data-type="yurt" data-i18n="typeYurt">Yurt</button>
+              <button type="button" class="pill-btn" data-type="oda" data-i18n="typeOda">Oda</button>
             </div>
           </div>
         </div>
 
         <div class="priority-bar">
           <div class="priority-left">
-            <span class="priority-label">Senin için en önemli olan ne?</span>
+            <span class="priority-label" data-i18n="priorityQuestion">Senin için en önemli olan ne?</span>
             <div class="preset-pills" id="presetButtons"></div>
           </div>
-          <button type="button" class="btn-subtle" id="toggleFineTuneBtn" aria-expanded="false">
+          <button type="button" class="btn-subtle" id="toggleFineTuneBtn" aria-expanded="false" data-i18n="fineTuneToggle">
             Öncelikleri &amp; Filtreleri İnce Ayarla
           </button>
         </div>
 
-        <!-- İNCE AYAR ÇEKMECESİ (VARSAYILAN KAPALI) -->
         <div id="fineTuneDrawer" class="fine-tune-drawer hidden">
           <div class="drawer-grid">
             <div class="drawer-col">
-              <h3>Ek Filtreler</h3>
+              <h3 data-i18n="extraFiltersTitle">Ek Filtreler</h3>
               <div class="filter-item">
                 <div class="field-row-head">
-                  <label for="maxDistanceInput">Kampüse en fazla mesafe</label>
+                  <label for="maxDistanceInput" data-i18n="maxDistanceLabel">Kampüse en fazla mesafe</label>
                   <strong id="maxDistanceLabel">10 km</strong>
                 </div>
                 <input id="maxDistanceInput" type="range" min="1" max="15" step="0.5" value="10" />
               </div>
               <div class="filter-item">
                 <div class="field-row-head">
-                  <label for="maxAgeInput">En fazla bina yaşı</label>
+                  <label for="maxAgeInput" data-i18n="maxAgeLabel">En fazla bina yaşı</label>
                   <strong id="maxAgeLabel">30 yıl</strong>
                 </div>
                 <input id="maxAgeInput" type="range" min="2" max="35" step="1" value="30" />
               </div>
               <div class="filter-item">
-                <label class="field-sub-label">Birden fazla konut türü seç</label>
+                <label class="field-sub-label" data-i18n="multiTypeLabel">Birden fazla konut türü seç</label>
                 <div class="checkbox-group">
-                  <label><input type="checkbox" name="listingType" value="ev" checked /> Ev / Daire</label>
-                  <label><input type="checkbox" name="listingType" value="yurt" checked /> Yurt</label>
-                  <label><input type="checkbox" name="listingType" value="oda" checked /> Paylaşımlı Oda</label>
+                  <label><input type="checkbox" name="listingType" value="ev" checked /> <span data-i18n="typeEvLong">Ev / Daire</span></label>
+                  <label><input type="checkbox" name="listingType" value="yurt" checked /> <span data-i18n="typeYurt">Yurt</span></label>
+                  <label><input type="checkbox" name="listingType" value="oda" checked /> <span data-i18n="typeOdaLong">Paylaşımlı Oda</span></label>
                 </div>
               </div>
             </div>
 
             <div class="drawer-col">
               <div class="field-row-head">
-                <h3>Kriter Önceliklerini Kendin Belirle</h3>
-                <button type="button" class="link-btn" id="resetToPresetBtn">Profile geri dön</button>
+                <h3 data-i18n="customWeightsTitle">Kriter Önceliklerini Kendin Belirle</h3>
+                <button type="button" class="link-btn" id="resetToPresetBtn" data-i18n="resetToPreset">Profile geri dön</button>
               </div>
-              <p class="drawer-hint">Kaydırıcıyı değiştirdiğinde özel öncelik moduna geçersin; sistem ağırlıkları otomatik dengeler.</p>
+              <p class="drawer-hint" data-i18n="drawerHint">Kaydırıcıyı değiştirdiğinde özel öncelik moduna geçersin; sistem ağırlıkları otomatik dengeler.</p>
               <div id="weightSliders" class="sliders-grid"></div>
             </div>
           </div>
@@ -124,10 +145,10 @@
       </div>
 
       <div class="results-summary-bar">
-        <p id="resultsSummaryText" class="summary-sentence">Seçenekler hazırlanıyor...</p>
+        <p id="resultsSummaryText" class="summary-sentence" data-i18n="loadingOptions">Seçenekler hazırlanıyor...</p>
         <div class="summary-right">
           <span id="activeModeTag" class="soft-tag">Dengeli Seçim</span>
-          <button type="button" id="inconsistentNoticeBtn" class="warn-pill hidden">
+          <button type="button" id="inconsistentNoticeBtn" class="warn-pill hidden" data-i18n="inconsistentNotice">
             Tercih tutarsızlığı algılandı · Düzelt
           </button>
         </div>
@@ -141,23 +162,23 @@
     <!-- SEKME 2: HARİTA & KIYASLA -->
     <section id="tab-map" class="tab-panel">
       <div class="section-intro">
-        <h2>Harita ve Yan Yana Karşılaştırma</h2>
-        <p>Seçeneklerin kampüse uzaklığını haritada gör, seçtiğin veya en iyi 3 adayı özellik bazında yan yana kıyasla.</p>
+        <h2 data-i18n="mapTitle">Harita ve Yan Yana Karşılaştırma</h2>
+        <p data-i18n="mapSubtitle">Seçeneklerin kampüse uzaklığını haritada gör, seçtiğin veya en iyi 3 adayı özellik bazında yan yana kıyasla.</p>
       </div>
 
       <div class="two-col-grid">
         <div class="card">
           <div class="card-head">
-            <h3>Eskişehir Kampüs Çevresi Haritası</h3>
+            <h3 data-i18n="mapCardTitle">Eskişehir Kampüs Çevresi Haritası</h3>
             <span class="soft-tag" id="mapModeBadge">Harita yükleniyor...</span>
           </div>
           <div id="interactiveMap" class="interactive-map"></div>
-          <div id="mapHoverCard" class="map-hover-card">Haritadaki bir işaretçinin üzerine gelerek veya tıklayarak ilan detayını görebilirsin.</div>
+          <div id="mapHoverCard" class="map-hover-card" data-i18n="mapHoverPlaceholder">Haritadaki bir işaretçinin üzerine gelerek veya tıklayarak ilan detayını görebilirsin.</div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h3>Yan Yana Özet Karşılaştırma</h3>
+            <h3 data-i18n="compareCardTitle">Yan Yana Özet Karşılaştırma</h3>
             <span class="muted-note" id="compareTableSubtitle">İlk 3 öneri karşılaştırılıyor</span>
           </div>
           <div id="compareTableContainer" class="table-wrap"></div>
@@ -167,7 +188,7 @@
       <div class="two-col-grid mt-20">
         <div class="card">
           <div class="card-head">
-            <h3>Çok Kriterli Uyum Profili (Radar)</h3>
+            <h3 data-i18n="radarCardTitle">Çok Kriterli Uyum Profili (Radar)</h3>
             <span class="muted-note" id="radarSubtitle">Seçilen (veya ilk 3) adayın dengesi</span>
           </div>
           <div id="svgRadarContainer" class="svg-box"></div>
@@ -175,8 +196,8 @@
 
         <div class="card">
           <div class="card-head">
-            <h3>İlk 5 Önerinin Puan Katkı Dağılımı</h3>
-            <span class="muted-note">Hangi özellik puanı ne kadar yükseltti?</span>
+            <h3 data-i18n="contribCardTitle">İlk 5 Önerinin Puan Katkı Dağılımı</h3>
+            <span class="muted-note" data-i18n="contribCardSub">Hangi özellik puanı ne kadar yükseltti?</span>
           </div>
           <div id="svgContributionsContainer" class="svg-box"></div>
         </div>
@@ -186,132 +207,132 @@
     <!-- SEKME 3: İLAN EKLE -->
     <section id="tab-add" class="tab-panel">
       <div class="form-container card">
-        <h2>Dışarıda Beğendiğin Bir İlanı Ekle</h2>
-        <p class="muted-note">Emlak sitelerinde veya çevrende gördüğün bir evi/yurdu ekle; mevcut seçeneklerle kıyaslayıp kaçıncı sıraya yerleştiğini anında gör.</p>
+        <h2 data-i18n="addTitle">Dışarıda Beğendiğin Bir İlanı Ekle</h2>
+        <p class="muted-note" data-i18n="addSubtitle">Emlak sitelerinde veya çevrende gördüğün bir evi/yurdu ekle; mevcut seçeneklerle kıyaslayıp kaçıncı sıraya yerleştiğini anında gör.</p>
 
         <form id="addListingForm" class="listing-form">
           <div class="form-grid">
             <label>
-              <span>İlan Başlığı</span>
-              <input type="text" name="title" class="input-control" required minlength="4" maxlength="90" placeholder="Örn: Büyükdere Estram Yanı Aydınlık 1+1" />
+              <span data-i18n="formTitleLabel">İlan Başlığı</span>
+              <input type="text" name="title" class="input-control" required minlength="4" maxlength="90" data-i18n-placeholder="formTitlePlaceholder" placeholder="Örn: Büyükdere Estram Yanı Aydınlık 1+1" />
             </label>
             <label>
-              <span>Semt / İlçe</span>
+              <span data-i18n="formDistrictLabel">Semt / İlçe</span>
               <select name="districtPreset" id="districtPresetSelect" class="input-control"></select>
             </label>
             <label>
-              <span>Konut Türü</span>
+              <span data-i18n="formTypeLabel">Konut Türü</span>
               <select name="type" class="input-control" required>
-                <option value="ev">Ev / Daire</option>
-                <option value="yurt">Öğrenci Yurdu</option>
-                <option value="oda">Paylaşımlı Oda</option>
+                <option value="ev" data-i18n="typeEvLong">Ev / Daire</option>
+                <option value="yurt" data-i18n="typeYurtLong">Öğrenci Yurdu</option>
+                <option value="oda" data-i18n="typeOdaLong">Paylaşımlı Oda</option>
               </select>
             </label>
             <label>
-              <span>Aylık Kira (TL)</span>
+              <span data-i18n="formRentLabel">Aylık Kira (TL)</span>
               <input type="number" name="rent" class="input-control" required min="2000" max="100000" value="13500" />
             </label>
             <label>
-              <span>Aylık Aidat (TL)</span>
+              <span data-i18n="formDuesLabel">Aylık Aidat (TL)</span>
               <input type="number" name="dues" class="input-control" required min="0" max="20000" value="500" />
             </label>
             <label>
-              <span>Bina Yaşı (Yıl)</span>
+              <span data-i18n="formAgeLabel">Bina Yaşı (Yıl)</span>
               <input type="number" name="buildingAge" class="input-control" required min="0" max="80" value="6" />
             </label>
             <label>
-              <span>Ulaşım Kolaylığı (1–10)</span>
+              <span data-i18n="formTransitLabel">Ulaşım Kolaylığı (1–10)</span>
               <input type="number" name="transitScore" class="input-control" required min="1" max="10" value="9" />
             </label>
             <label>
-              <span>Ev / Oda Konforu (1–10)</span>
+              <span data-i18n="formComfortLabel">Ev / Oda Konforu (1–10)</span>
               <input type="number" name="comfortScore" class="input-control" required min="1" max="10" value="8" />
             </label>
             <label>
-              <span>Çevre &amp; Olanaklar (1–10)</span>
+              <span data-i18n="formNeighborhoodLabel">Çevre &amp; Olanaklar (1–10)</span>
               <input type="number" name="neighborhoodScore" class="input-control" required min="1" max="10" value="8" />
             </label>
             <label>
-              <span>Büyüklük (m²)</span>
+              <span data-i18n="formAreaLabel">Büyüklük (m²)</span>
               <input type="number" name="areaSqm" class="input-control" required min="10" max="250" value="48" />
             </label>
             <label class="span-two">
-              <span>Öne Çıkan Özellikler (virgülle ayırın)</span>
-              <input type="text" name="features" class="input-control" placeholder="Metroya 5 dk, Eşyalı, Fiber İnternet" />
+              <span data-i18n="formFeaturesLabel">Öne Çıkan Özellikler (virgülle ayırın)</span>
+              <input type="text" name="features" class="input-control" data-i18n-placeholder="formFeaturesPlaceholder" placeholder="Estram 5 dk, Eşyalı, Fiber İnternet" />
             </label>
           </div>
 
           <details class="coords-details">
-            <summary>Gelişmiş konum koordinatı (semt seçince otomatik dolar)</summary>
+            <summary data-i18n="coordsSummary">Gelişmiş konum koordinatı (semt seçince otomatik dolar)</summary>
             <div class="coords-grid">
               <label>
-                <span>Enlem (Lat)</span>
+                <span data-i18n="formLatLabel">Enlem (Lat)</span>
                 <input type="number" step="0.0001" name="lat" id="newLatInput" class="input-control" required value="39.7565" />
               </label>
               <label>
-                <span>Boylam (Lon)</span>
+                <span data-i18n="formLonLabel">Boylam (Lon)</span>
                 <input type="number" step="0.0001" name="lon" id="newLonInput" class="input-control" required value="30.4870" />
               </label>
             </div>
           </details>
 
           <div class="form-actions">
-            <button type="submit" class="btn-primary">İlanı Ekle ve Sıralamada Gör</button>
+            <button type="submit" class="btn-primary" data-i18n="formSubmitBtn">İlanı Ekle ve Sıralamada Gör</button>
             <span id="addFormMsg" class="form-msg"></span>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- SEKME 4: ANALİZ PANELİ (KONTROL & AKADEMİK SUNUM EKRANI) -->
+    <!-- SEKME 4: ANALİZ PANELİ -->
     <section id="tab-analysis" class="tab-panel">
       <div class="analysis-banner">
         <div>
-          <h2>Matematiksel Model ve Doğrulama Paneli</h2>
-          <p>Bu bölüm sistemin arkasındaki AHP ikili karşılaştırma matrisini, tutarlılık oranını (CR), duyarlılık analizini ve İP-4 pilot testlerini incelemek için ayrılmıştır.</p>
+          <h2 data-i18n="analysisTitle">Matematiksel Model ve Doğrulama Paneli</h2>
+          <p data-i18n="analysisSubtitle">Bu bölüm sistemin arkasındaki AHP ikili karşılaştırma matrisini, tutarlılık oranını (CR), duyarlılık analizini ve İP-4 pilot testlerini incelemek için ayrılmıştır.</p>
         </div>
-        <button type="button" class="btn-secondary" id="backToUserViewBtn">Ev Bul Ekranına Dön</button>
+        <button type="button" class="btn-secondary" id="backToUserViewBtn" data-i18n="backToUserBtn">Ev Bul Ekranına Dön</button>
       </div>
 
       <div class="subtab-bar">
-        <button type="button" class="subtab-btn active" data-subtab="ahp">AHP Ağırlık &amp; Tutarlılık</button>
-        <button type="button" class="subtab-btn" data-subtab="sensitivity">Duyarlılık Analizi</button>
-        <button type="button" class="subtab-btn" data-subtab="validation">Doğrulama &amp; Metrikler (İP-4)</button>
+        <button type="button" class="subtab-btn active" data-subtab="ahp" data-i18n="subtabAhp">AHP Ağırlık &amp; Tutarlılık</button>
+        <button type="button" class="subtab-btn" data-subtab="sensitivity" data-i18n="subtabSensitivity">Duyarlılık Analizi</button>
+        <button type="button" class="subtab-btn" data-subtab="validation" data-i18n="subtabValidation">Doğrulama &amp; Metrikler (İP-4)</button>
       </div>
 
       <!-- ALT SEKME 1: AHP -->
       <div id="subtab-ahp" class="subtab-panel active">
-        <div class="guide-callout">
+        <div class="guide-callout" data-i18n-html="ahpGuide">
           <strong>Bu ekran ne işe yarar?</strong> İki kriteri (örneğin <em>Maliyet</em> ile <em>Mesafe</em>) ikili olarak kıyaslarsınız. Sistem bu cevapların birbiriyle çelişip çelişmediğini <strong>CR</strong> (Tutarlılık Oranı) ile denetler. <strong>CR &lt; 0.10</strong> ise ağırlıklar tutarlıdır; çelişki çıkarsa <em>"Tutarsızlığı Otomatik Düzelt"</em> tek tıkla matrisi dengeler.
         </div>
         <div class="two-col-grid">
           <div class="card">
             <div class="card-head">
-              <h3>AHP Saaty (1–9) İkili Karşılaştırmaları</h3>
-              <button type="button" id="loadInconsistentDemoBtn" class="btn-secondary btn-sm">Örnek Tutarsızlık Testi Yükle</button>
+              <h3 data-i18n="ahpCardTitle">AHP Saaty (1–9) İkili Karşılaştırmaları</h3>
+              <button type="button" id="loadInconsistentDemoBtn" class="btn-secondary btn-sm" data-i18n="loadInconsistentBtn">Örnek Tutarsızlık Testi Yükle</button>
             </div>
             <div class="ahp-status-card" id="ahpStatusCard">
               <div class="ahp-metrics-row">
-                <span title="Özdeğer ölçütü; kriter sayısına (6) ne kadar yakınsa o kadar tutarlıdır."><strong>&lambda;<sub>max</sub> (Özdeğer):</strong> <span id="ahpLambda">-</span></span>
-                <span title="Tutarlılık İndeksi"><strong>CI (İndeks):</strong> <span id="ahpCi">-</span></span>
-                <span title="0.10 altı tutarlı kabul edilir"><strong>CR (Tutarlılık):</strong> <span id="ahpCr">-</span></span>
+                <span><strong>&lambda;<sub>max</sub>:</strong> <span id="ahpLambda">-</span></span>
+                <span><strong>CI:</strong> <span id="ahpCi">-</span></span>
+                <span><strong>CR:</strong> <span id="ahpCr">-</span></span>
               </div>
               <p id="ahpStatusMsg" class="ahp-msg"></p>
-              <button type="button" id="repairAhpBtn" class="btn-danger hidden">Tutarsızlığı Otomatik Düzelt</button>
+              <button type="button" id="repairAhpBtn" class="btn-danger hidden" data-i18n="repairAhpBtn">Tutarsızlığı Otomatik Düzelt</button>
             </div>
             <div class="ahp-pairs-list" id="ahpPairsList"></div>
           </div>
 
           <div class="card">
             <div class="card-head">
-              <h3>Hesaplanan Kriter Ağırlıkları</h3>
-              <span class="muted-note">TOPSIS ve WSM hesaplamalarında kullanılan vektör</span>
+              <h3 data-i18n="weightsCardTitle">Hesaplanan Kriter Ağırlıkları</h3>
+              <span class="muted-note" data-i18n="weightsCardSub">TOPSIS ve WSM hesaplamalarında kullanılan vektör</span>
             </div>
             <div id="activeWeightsBar" class="weights-breakdown"></div>
             <div class="method-note mt-20">
-              <h4>Model Özeti</h4>
-              <p>AHP özvektör yöntemi ile elde edilen ağırlıklar (<em>w</em>), L2 vektör normalizasyonlu TOPSIS skorlamasına aktarılır. Ayrıca sonuçların güvenilirliği oran normalizasyonlu WSM (SAW) ile Spearman &rho; korelasyonu üzerinden doğrulanır.</p>
-              <p class="mt-8"><strong>Aktif Sıralama Uyumu (Spearman &rho;):</strong> <span id="analysisSpearman">-</span></p>
+              <h4 data-i18n="modelSummaryTitle">Model Özeti</h4>
+              <p data-i18n-html="modelSummaryDesc">AHP özvektör yöntemi ile elde edilen ağırlıklar (<em>w</em>), L2 vektör normalizasyonlu TOPSIS skorlamasına aktarılır. Ayrıca sonuçların güvenilirliği oran normalizasyonlu WSM (SAW) ile Spearman &rho; korelasyonu üzerinden doğrulanır.</p>
+              <p class="mt-8"><strong data-i18n-html="activeSpearmanLabel">Aktif Sıralama Uyumu (Spearman &rho;):</strong> <span id="analysisSpearman">-</span></p>
             </div>
           </div>
         </div>
@@ -319,25 +340,25 @@
 
       <!-- ALT SEKME 2: DUYARLILIK ANALİZİ -->
       <div id="subtab-sensitivity" class="subtab-panel">
-        <div class="guide-callout">
+        <div class="guide-callout" data-i18n-html="sensGuide">
           <strong>Bu ekran ne işe yarar?</strong> Seçtiğiniz tek bir kriterin (örneğin <em>Maliyet</em>) önemini %5'ten %60'a çıkardığımızda ilk 5 sıradaki evlerin yer değiştirip değiştirmediğini test eder. Dikey kırmızı kesik çizgiler, <strong>1. sıradaki önerinin değiştiği kritik eşiği</strong> gösterir.
         </div>
         <div class="card">
           <div class="sensitivity-header">
             <div>
-              <h3>Kriter Duyarlılık Analizi (Rank Reversal Tespiti)</h3>
-              <p class="muted-note">Seçilen kriterin ağırlığı %5 ile %60 arasında tarandığında ilk 5 sırasının nasıl değiştiğini gösterir.</p>
+              <h3 data-i18n="sensTitle">Kriter Duyarlılık Analizi (Rank Reversal Tespiti)</h3>
+              <p class="muted-note" data-i18n="sensSub">Seçilen kriterin ağırlığı %5 ile %60 arasında tarandığında ilk 5 sırasının nasıl değiştiğini gösterir.</p>
             </div>
             <div class="sensitivity-controls">
-              <label for="sensitivityCriterionSelect">İncelenecek Kriter</label>
+              <label for="sensitivityCriterionSelect" data-i18n="sensSelectLabel">İncelenecek Kriter</label>
               <select id="sensitivityCriterionSelect" class="input-control"></select>
             </div>
           </div>
 
           <div class="mini-stats-row mt-20">
-            <div class="mini-stat"><span>Mevcut Kriter Ağırlığı</span><strong id="sensBaseWeight">-</strong></div>
-            <div class="mini-stat"><span>İlk Sıra Değişimi Eşiği</span><strong id="sensReversalThreshold">-</strong></div>
-            <div class="mini-stat"><span>Toplam Sıra Geçişi</span><strong id="sensReversalCount">-</strong></div>
+            <div class="mini-stat"><span data-i18n="sensBaseWeight">Mevcut Kriter Ağırlığı</span><strong id="sensBaseWeight">-</strong></div>
+            <div class="mini-stat"><span data-i18n="sensFirstReversal">İlk Sıra Değişimi Eşiği</span><strong id="sensReversalThreshold">-</strong></div>
+            <div class="mini-stat"><span data-i18n="sensTotalReversals">Toplam Sıra Geçişi</span><strong id="sensReversalCount">-</strong></div>
           </div>
 
           <div id="svgSensitivityContainer" class="svg-box mt-20"></div>
@@ -347,19 +368,19 @@
 
       <!-- ALT SEKME 3: DOĞRULAMA -->
       <div id="subtab-validation" class="subtab-panel">
-        <div class="guide-callout">
-          <strong>Bu ekran ne işe yarar?</strong> Sistemin 20 farklı gerçekçi Eskişehir öğrenci senaryosunda doğru çalışıp çalışmadığını tek tuşla test eder (İP-4 doğrulama paketi). Sunum sırasında veya teslim raporu için sonuçları <strong>JSON</strong> ya da <strong>CSV</strong> olarak indirebilirsiniz.
+        <div class="guide-callout" data-i18n-html="valGuide">
+          <strong>Bu ekran ne işe yarar?</strong> Sistemin 20 farklı gerçekçi Eskişehir öğrenci senaryosunda doğru çalışıp çalışmadığını tek tuşla test eder (İP-4 doğrulama paketi).
         </div>
         <div class="card">
           <div class="card-head">
             <div>
-              <h3>İP-4 Pilot Test ve Doğrulama Sonuçları (20 Senaryo)</h3>
-              <p class="muted-note">Çekirdek AHP + TOPSIS + WSM motoru üzerinde gerçek zamanlı koşulan doğrulama paketi.</p>
+              <h3 data-i18n="valTitle">İP-4 Pilot Test ve Doğrulama Sonuçları (20 Senaryo)</h3>
+              <p class="muted-note" data-i18n="valSub">Çekirdek AHP + TOPSIS + WSM motoru üzerinde gerçek zamanlı koşulan doğrulama paketi.</p>
             </div>
             <div class="btn-row">
-              <button type="button" id="refreshValidationBtn" class="btn-secondary">Testleri Yeniden Çalıştır</button>
-              <button type="button" id="downloadJsonBtn" class="btn-primary">JSON İndir</button>
-              <button type="button" id="downloadCsvBtn" class="btn-secondary">CSV İndir</button>
+              <button type="button" id="refreshValidationBtn" class="btn-secondary" data-i18n="valRefreshBtn">Testleri Yeniden Çalıştır</button>
+              <button type="button" id="downloadJsonBtn" class="btn-primary" data-i18n="valDownloadJson">JSON İndir</button>
+              <button type="button" id="downloadCsvBtn" class="btn-secondary" data-i18n="valDownloadCsv">CSV İndir</button>
             </div>
           </div>
 
@@ -368,15 +389,15 @@
             <table class="data-table" id="validationTable">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Senaryo</th>
-                  <th>Kampüs</th>
-                  <th>Aday</th>
-                  <th>CR</th>
-                  <th>Spearman &rho;</th>
-                  <th>Süre</th>
-                  <th>Durum</th>
-                  <th>Detay</th>
+                  <th data-i18n="thId">ID</th>
+                  <th data-i18n="thScenario">Senaryo</th>
+                  <th data-i18n="thCampus">Kampüs</th>
+                  <th data-i18n="thCount">Aday</th>
+                  <th data-i18n="thCr">CR</th>
+                  <th data-i18n="thRho">Spearman &rho;</th>
+                  <th data-i18n="thDuration">Süre</th>
+                  <th data-i18n="thStatus">Durum</th>
+                  <th data-i18n="thDetail">Detay</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -395,8 +416,8 @@
         <span id="compareBarNames"></span>
       </div>
       <div class="compare-bar-actions">
-        <button type="button" id="clearCompareBtn" class="btn-secondary btn-sm">Temizle</button>
-        <button type="button" id="goCompareBtn" class="btn-primary btn-sm">Yan Yana Kıyasla &rarr;</button>
+        <button type="button" id="clearCompareBtn" class="btn-secondary btn-sm" data-i18n="clearBtn">Temizle</button>
+        <button type="button" id="goCompareBtn" class="btn-primary btn-sm" data-i18n="goCompareBtn">Yan Yana Kıyasla &rarr;</button>
       </div>
     </div>
   </div>
@@ -407,7 +428,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modalTitle">İlan Matematiksel Puan Dökümü</h3>
-        <button type="button" id="modalCloseBtn" class="btn-secondary btn-sm">Kapat</button>
+        <button type="button" id="modalCloseBtn" class="btn-secondary btn-sm" data-i18n="modalCloseBtn">Kapat</button>
       </div>
       <div id="modalBody" class="modal-body"></div>
     </div>
@@ -415,7 +436,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>
+      <p data-i18n-html="footerHtml">
         <strong>Etik &amp; Gizlilik:</strong> RentWise tamamen anonim konut verileriyle çalışır; kişisel iletişim veya kimlik bilgisi saklamaz. Sıralamalar karar destek amaçlı tavsiye niteliğindedir.
       </p>
     </div>

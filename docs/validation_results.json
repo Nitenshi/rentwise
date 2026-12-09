@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T10:47:41.767Z",
+  "generatedAt": "2026-12-09T11:04:50.618Z",
   "summary": {
     "totalScenarios": 20,
     "passedScenarios": 20,
@@ -7,7 +7,7 @@
     "ahpConsistencyAccuracyPercent": 100,
     "hardConstraintViolations": 0,
     "avgSpearmanRho": 0.7867,
-    "avgDurationMs": 1.57
+    "avgDurationMs": 1.51
   },
   "scenarios": [
     {
@@ -20,7 +20,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7061,
       "topResultTitle": "Büyükdere Özel Öğrenci Yurdu (2 Kişilik) (0.8185)",
-      "durationMs": 16.1,
+      "durationMs": 17.44,
       "passed": true,
       "details": "28 aday, Top1=RW-03, ρ=0.7061"
     },
@@ -34,7 +34,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8333,
       "topResultTitle": "Büyükdere Meşelik Kapısı Paylaşımlı Oda (0.8525)",
-      "durationMs": 1.08,
+      "durationMs": 1.2,
       "passed": true,
       "details": "9 aday, Top1=RW-02, ρ=0.8333"
     },
@@ -48,7 +48,7 @@
       "repairedCr": null,
       "spearmanRho": 0.958,
       "topResultTitle": "Ertuğrulgazi Kanlıkavak Kenarı Lüks 1+1 (0.8061)",
-      "durationMs": 0.62,
+      "durationMs": 0.66,
       "passed": true,
       "details": "12 aday, Top1=RW-39, ρ=0.958"
     },
@@ -62,7 +62,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8095,
       "topResultTitle": "Büyükdere Özel Öğrenci Yurdu (2 Kişilik) (0.8863)",
-      "durationMs": 0.48,
+      "durationMs": 0.5,
       "passed": true,
       "details": "8 aday, Top1=RW-03, ρ=0.8095"
     },
@@ -76,7 +76,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8156,
       "topResultTitle": "Tepebaşı Yeşiltepe Öğrenci Evi Paylaşımlı Oda (0.7828)",
-      "durationMs": 0.92,
+      "durationMs": 0.98,
       "passed": true,
       "details": "21 aday, Top1=RW-18, ρ=0.8156"
     },
@@ -90,7 +90,7 @@
       "repairedCr": null,
       "spearmanRho": 0.9139,
       "topResultTitle": "Bağlar Yeni Nesil Öğrenci Rezidansı (0.8773)",
-      "durationMs": 1.16,
+      "durationMs": 1.22,
       "passed": true,
       "details": "27 aday, Top1=RW-15, ρ=0.9139"
     },
@@ -104,7 +104,7 @@
       "repairedCr": null,
       "spearmanRho": 0.7818,
       "topResultTitle": "Eskibağlar Butik Öğrenci Yurdu (0.732)",
-      "durationMs": 0.49,
+      "durationMs": 0.48,
       "passed": true,
       "details": "10 aday, Top1=RW-12, ρ=0.7818"
     },
@@ -118,7 +118,7 @@
       "repairedCr": null,
       "spearmanRho": 0.9121,
       "topResultTitle": "Yenibağlar Ekonomik Tek Kişilik Oda (0.8328)",
-      "durationMs": 0.74,
+      "durationMs": 0.52,
       "passed": true,
       "details": "13 aday, Top1=RW-14, ρ=0.9121"
     },
@@ -132,7 +132,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8379,
       "topResultTitle": "Muttalip ESTÜ Yakını Öğrenci Yurdu (0.8013)",
-      "durationMs": 1.54,
+      "durationMs": 1.27,
       "passed": true,
       "details": "29 aday, Top1=RW-25, ρ=0.8379"
     },
@@ -146,7 +146,7 @@
       "repairedCr": null,
       "spearmanRho": 0.9,
       "topResultTitle": "Muttalip Paylaşımlı Mühendislik Öğrenci Odası (0.8577)",
-      "durationMs": 0.76,
+      "durationMs": 0.56,
       "passed": true,
       "details": "11 aday, Top1=RW-27, ρ=0.9"
     },
@@ -160,7 +160,7 @@
       "repairedCr": null,
       "spearmanRho": 0.811,
       "topResultTitle": "Bağlar Yeni Nesil Öğrenci Rezidansı (0.7429)",
-      "durationMs": 0.54,
+      "durationMs": 0.49,
       "passed": true,
       "details": "14 aday, Top1=RW-15, ρ=0.811"
     },
@@ -174,7 +174,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8211,
       "topResultTitle": "Muttalip ESTÜ Yakını Öğrenci Yurdu (0.8024)",
-      "durationMs": 0.97,
+      "durationMs": 0.68,
       "passed": true,
       "details": "17 aday, Top1=RW-25, ρ=0.8211"
     },
@@ -188,7 +188,7 @@
       "repairedCr": null,
       "spearmanRho": 0.6438,
       "topResultTitle": "Bademlik Sırtları Özel Öğrenci Yurdu (0.7871)",
-      "durationMs": 1.5,
+      "durationMs": 1.11,
       "passed": true,
       "details": "29 aday, Top1=RW-31, ρ=0.6438"
     },
@@ -202,7 +202,7 @@
       "repairedCr": null,
       "spearmanRho": 0.5594,
       "topResultTitle": "Akarbaşı Atatürk Bulvarı Ferah Oda (0.7365)",
-      "durationMs": 0.87,
+      "durationMs": 0.59,
       "passed": true,
       "details": "12 aday, Top1=RW-32, ρ=0.5594"
     },
@@ -216,7 +216,7 @@
       "repairedCr": null,
       "spearmanRho": 0.8893,
       "topResultTitle": "Vişnelik Modern Kız/Erkek Öğrenci Yurdu (0.7553)",
-      "durationMs": 1.31,
+      "durationMs": 0.87,
       "passed": true,
       "details": "22 aday, Top1=RW-07, ρ=0.8893"
     },
@@ -230,7 +230,7 @@
       "repairedCr": null,
       "spearmanRho": 0.3939,
       "topResultTitle": "Büyükdere Özel Öğrenci Yurdu (2 Kişilik) (0.9004)",
-      "durationMs": 0.75,
+      "durationMs": 0.51,
       "passed": true,
       "details": "10 aday, Top1=RW-03, ρ=0.3939"
     },
@@ -244,7 +244,7 @@
       "repairedCr": 0.0124,
       "spearmanRho": null,
       "topResultTitle": "Onarım: CR=0.0124",
-      "durationMs": 0.98,
+      "durationMs": 0.77,
       "passed": true,
       "details": "İlk CR=0.8582 (>=0.10 yakalandı) -> Onarım CR=0.0124"
     },
@@ -258,7 +258,7 @@
       "repairedCr": 0.0073,
       "spearmanRho": null,
       "topResultTitle": "Onarım: CR=0.0073",
-      "durationMs": 0.3,
+      "durationMs": 0.27,
       "passed": true,
       "details": "İlk CR=0.6543 (>=0.10 yakalandı) -> Onarım CR=0.0073"
     },
@@ -272,7 +272,7 @@
       "repairedCr": null,
       "spearmanRho": null,
       "topResultTitle": "—",
-      "durationMs": 0.07,
+      "durationMs": 0.05,
       "passed": true,
       "details": "0 sonuç (beklenen: 0, güvenli boş durum)"
     },
@@ -286,7 +286,7 @@
       "repairedCr": null,
       "spearmanRho": null,
       "topResultTitle": "Büyükdere Meşelik Kapısı Paylaşımlı Oda (1)",
-      "durationMs": 0.14,
+      "durationMs": 0.11,
       "passed": true,
       "details": "1 aday, C*=1"
     }

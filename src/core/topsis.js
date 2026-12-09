@@ -280,6 +280,8 @@ function buildExplanation(item, weights) {
   return {
     strongest: topTwo,
     weakest: weakest.label,
+    weakestKey: weakest.key,
+    weakestRatio: Number(weakest.ratio.toFixed(4)),
     highlights,
     tradeoff,
     topContributions: topTwoCriteria.map((c) => ({
